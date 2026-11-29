@@ -1,11 +1,13 @@
 {
   "private": true,
   "scripts": {
+    "less": "node scripts/compile-less.mjs",
     "minify": "node scripts/minify-site.mjs"
   },
   "devDependencies": {
     "clean-css": "5.3.3",
     "html-minifier-terser": "7.2.0",
+    "less": "^4.2.0",
     "terser": "5.31.6"
   }
 }

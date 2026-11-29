@@ -49,6 +49,9 @@ jobs:
       - name: Install minifiers
         run: npm ci
 
+      - name: Compile Less
+        run: npm run less
+
       - name: Test search
         run: |
           bundle exec ruby scripts/search_index_test.rb

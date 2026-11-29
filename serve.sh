@@ -10,6 +10,8 @@ export PATH="$GEM_HOME/bin:$PATH"
 cd "$(dirname "$0")"
 export BUNDLE_GEMFILE="$PWD/Gemfile.local"
 
+npm run less
+
 if ! gem list -i bundler -v ">=0" --silent >/dev/null 2>&1; then
   gem install bundler --no-document
 fi
