@@ -2,6 +2,8 @@
 layout: page
 title: Lưu trữ theo chủ đề
 subtitle: Tất cả bài viết, nhóm theo tag
+css:
+  - "/assets/css/tags.css"
 cover-img: "/assets/img/tags-cover.jpg"
 permalink: /tags/
 ---
