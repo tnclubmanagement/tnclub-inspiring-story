@@ -350,9 +350,9 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid #eeeae2;
+  border: 1px solid var(--theme-border, #eeeae2);
   border-radius: 1rem;
-  background: #fff;
+  background: var(--theme-featured-surface);
   box-shadow: 0 0.8rem 2rem rgba(30, 42, 90, 0.06);
 }
 .featured-story-card[hidden] {
@@ -704,6 +704,18 @@ body {
   --theme-muted: #6b6b7a;
   --theme-border: rgba(29, 29, 43, 0.12);
   --theme-link: #397fca;
+  --theme-home-hero-surface: transparent;
+  --theme-landing-surface: radial-gradient(circle at 10% 20%, rgba(255, 221, 227, 0.7), transparent 32%),
+    linear-gradient(135deg, #fffaf6 0%, #f7f4ff 100%);
+  --theme-history-surface: linear-gradient(135deg, rgba(255, 250, 246, 0.9), rgba(247, 244, 255, 0.92));
+  --theme-series-surface: radial-gradient(circle at 8% 18%, rgba(255, 133, 149, 0.7), transparent 28%),
+    radial-gradient(circle at 90% 80%, rgba(147, 119, 255, 0.28), transparent 36%),
+    linear-gradient(135deg, #fff9f1 0%, #f7f3ff 100%);
+  --theme-info-surface: radial-gradient(circle at 90% 10%, rgba(220, 235, 250, 0.5), transparent 30%),
+    rgba(255, 255, 255, 0.72);
+  --theme-featured-surface: #fff;
+  --theme-calendar-surface: rgba(255, 255, 255, 0.56);
+  --theme-hero-visual-surface: #f0f4fb;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -717,6 +729,14 @@ body {
   --theme-muted: #b5bbca;
   --theme-border: rgba(255, 255, 255, 0.15);
   --theme-link: #9acbff;
+  --theme-home-hero-surface: var(--theme-surface);
+  --theme-landing-surface: var(--theme-surface);
+  --theme-history-surface: var(--theme-surface);
+  --theme-series-surface: var(--theme-surface);
+  --theme-info-surface: var(--theme-surface);
+  --theme-featured-surface: var(--theme-surface-soft);
+  --theme-calendar-surface: var(--theme-surface-soft);
+  --theme-hero-visual-surface: var(--theme-surface-soft);
 }
 body {
   background-color: var(--theme-bg);
@@ -1377,26 +1397,6 @@ body {
     grid-template-columns: 1fr;
   }
 }
-:root[data-theme="dark"] .home-hero-clean,
-:root[data-theme="dark"] .landing-intro,
-:root[data-theme="dark"] .history-calendar-section,
-:root[data-theme="dark"] .series-hero,
-:root[data-theme="dark"] .series-section-heading,
-:root[data-theme="dark"] .home-info-card,
-:root[data-theme="dark"] .series-reading-list {
-  background: var(--theme-surface);
-  color: var(--theme-text);
-  border-color: var(--theme-border);
-}
-:root[data-theme="dark"] .home-hero-visual::before,
-:root[data-theme="dark"] .home-hero-note,
-:root[data-theme="dark"] .history-calendar,
-:root[data-theme="dark"] .history-selected-card,
-:root[data-theme="dark"] .featured-story-card {
-  background: var(--theme-surface-soft);
-  border-color: var(--theme-border);
-  color: var(--theme-text);
-}
 :root[data-theme="dark"] .navbar-custom {
   background: rgba(32, 36, 47, 0.92) !important;
 }
@@ -1405,9 +1405,9 @@ body {
   max-width: 1120px;
   margin: 0 auto 5rem;
   padding: clamp(2rem, 5vw, 4rem);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--theme-border, rgba(255, 255, 255, 0.9));
   border-radius: 2rem;
-  background: linear-gradient(135deg, rgba(255, 250, 246, 0.9), rgba(247, 244, 255, 0.92));
+  background: var(--theme-history-surface);
   box-shadow: 0 1.5rem 3rem rgba(31, 38, 70, 0.1);
 }
 .history-calendar-heading {
@@ -1457,9 +1457,9 @@ body {
 }
 .history-calendar {
   padding: 1.25rem;
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--theme-border, rgba(255, 255, 255, 0.9));
   border-radius: 1.25rem;
-  background: rgba(255, 255, 255, 0.56);
+  background: var(--theme-calendar-surface);
 }
 .history-calendar-nav,
 .history-calendar-weekdays,
@@ -1682,8 +1682,9 @@ body:has(.series-page) .header-section {
   min-height: 450px;
   margin-bottom: 5rem;
   padding: clamp(2.5rem, 7vw, 6rem);
+  border: 1px solid var(--theme-border, transparent);
   border-radius: 2rem;
-  background: radial-gradient(circle at 8% 18%, rgba(255, 133, 149, 0.7), transparent 28%), radial-gradient(circle at 90% 80%, rgba(147, 119, 255, 0.28), transparent 36%), linear-gradient(135deg, #fff9f1 0%, #f7f3ff 100%);
+  background: var(--theme-series-surface);
   box-shadow: 0 1.75rem 3.5rem rgba(31, 38, 70, 0.12);
   overflow: hidden;
 }

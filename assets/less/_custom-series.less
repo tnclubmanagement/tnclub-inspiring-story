@@ -27,11 +27,9 @@ body:has(.series-page) .header-section {
   min-height: 450px;
   margin-bottom: 5rem;
   padding: clamp(2.5rem, 7vw, 6rem);
+  border: 1px solid var(--theme-border, transparent);
   border-radius: 2rem;
-  background:
-    radial-gradient(circle at 8% 18%, rgba(255, 133, 149, 0.7), transparent 28%),
-    radial-gradient(circle at 90% 80%, rgba(147, 119, 255, 0.28), transparent 36%),
-    linear-gradient(135deg, #fff9f1 0%, #f7f3ff 100%);
+  background: var(--theme-series-surface);
   box-shadow: 0 1.75rem 3.5rem rgba(31, 38, 70, 0.12);
   overflow: hidden;
 

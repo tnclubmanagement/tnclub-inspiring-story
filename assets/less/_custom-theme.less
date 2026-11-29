@@ -7,6 +7,21 @@
   --theme-muted: #6b6b7a;
   --theme-border: rgba(29, 29, 43, 0.12);
   --theme-link: #397fca;
+  --theme-home-hero-surface: transparent;
+  --theme-landing-surface:
+    radial-gradient(circle at 10% 20%, rgba(255, 221, 227, 0.7), transparent 32%),
+    linear-gradient(135deg, #fffaf6 0%, #f7f4ff 100%);
+  --theme-history-surface: linear-gradient(135deg, rgba(255, 250, 246, 0.9), rgba(247, 244, 255, 0.92));
+  --theme-series-surface:
+    radial-gradient(circle at 8% 18%, rgba(255, 133, 149, 0.7), transparent 28%),
+    radial-gradient(circle at 90% 80%, rgba(147, 119, 255, 0.28), transparent 36%),
+    linear-gradient(135deg, #fff9f1 0%, #f7f3ff 100%);
+  --theme-info-surface:
+    radial-gradient(circle at 90% 10%, rgba(220, 235, 250, 0.5), transparent 30%),
+    rgba(255, 255, 255, 0.72);
+  --theme-featured-surface: #fff;
+  --theme-calendar-surface: rgba(255, 255, 255, 0.56);
+  --theme-hero-visual-surface: #f0f4fb;
 }
 
 :root[data-theme="dark"] {
@@ -21,6 +36,14 @@
   --theme-muted: #b5bbca;
   --theme-border: rgba(255, 255, 255, 0.15);
   --theme-link: #9acbff;
+  --theme-home-hero-surface: var(--theme-surface);
+  --theme-landing-surface: var(--theme-surface);
+  --theme-history-surface: var(--theme-surface);
+  --theme-series-surface: var(--theme-surface);
+  --theme-info-surface: var(--theme-surface);
+  --theme-featured-surface: var(--theme-surface-soft);
+  --theme-calendar-surface: var(--theme-surface-soft);
+  --theme-hero-visual-surface: var(--theme-surface-soft);
 }
 
 body {
@@ -629,28 +652,6 @@ body {
   .site-map-series-grid {
     grid-template-columns: 1fr;
   }
-}
-
-:root[data-theme="dark"] .home-hero-clean,
-:root[data-theme="dark"] .landing-intro,
-:root[data-theme="dark"] .history-calendar-section,
-:root[data-theme="dark"] .series-hero,
-:root[data-theme="dark"] .series-section-heading,
-:root[data-theme="dark"] .home-info-card,
-:root[data-theme="dark"] .series-reading-list {
-  background: var(--theme-surface);
-  color: var(--theme-text);
-  border-color: var(--theme-border);
-}
-
-:root[data-theme="dark"] .home-hero-visual::before,
-:root[data-theme="dark"] .home-hero-note,
-:root[data-theme="dark"] .history-calendar,
-:root[data-theme="dark"] .history-selected-card,
-:root[data-theme="dark"] .featured-story-card {
-  background: var(--theme-surface-soft);
-  border-color: var(--theme-border);
-  color: var(--theme-text);
 }
 
 :root[data-theme="dark"] .navbar-custom {

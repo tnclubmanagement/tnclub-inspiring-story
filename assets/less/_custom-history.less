@@ -3,9 +3,9 @@
   max-width: 1120px;
   margin: 0 auto 5rem;
   padding: clamp(2rem, 5vw, 4rem);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--theme-border, rgba(255, 255, 255, 0.9));
   border-radius: 2rem;
-  background: linear-gradient(135deg, rgba(255, 250, 246, 0.9), rgba(247, 244, 255, 0.92));
+  background: var(--theme-history-surface);
   box-shadow: 0 1.5rem 3rem rgba(31, 38, 70, 0.1);
 }
 
@@ -63,9 +63,9 @@
 
 .history-calendar {
   padding: 1.25rem;
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--theme-border, rgba(255, 255, 255, 0.9));
   border-radius: 1.25rem;
-  background: rgba(255, 255, 255, 0.56);
+  background: var(--theme-calendar-surface);
 }
 
 .history-calendar-nav,
@@ -293,4 +293,3 @@
   min-width: 10rem;
   font-weight: 800;
 }
-
