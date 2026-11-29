@@ -2,11 +2,11 @@
 layout: post
 date: "2026-11-21 00:00:00 +0700"
 permalink: /post/buoc-ngoat-doi-moi-1986/
-title: "[08 · Lịch sử Việt Nam] : 1986 — Bước ngoặt Đổi mới"
+title: "[07 · Lịch sử Việt Nam] : 1986 — Bước ngoặt Đổi mới"
 subtitle: "Từ những tờ tem phiếu đến quyết định nhìn thẳng vào sự thật — và thay đổi cách làm"
 history-date: "12-15"
 series: "Lịch sử Việt Nam"
-series_order: 8
+series_order: 7
 series_url: "/series/lich-su-viet-nam/"
 cover-img: "/posts/2026/11/21/buoc-ngoat-doi-moi-1986/cover.jpg"
 thumbnail-img: "/posts/2026/11/21/buoc-ngoat-doi-moi-1986/cover.jpg"

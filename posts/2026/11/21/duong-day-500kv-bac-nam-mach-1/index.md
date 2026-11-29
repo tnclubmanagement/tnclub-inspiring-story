@@ -2,11 +2,11 @@
 layout: post
 date: "2026-11-21 00:00:00 +0700"
 permalink: /post/duong-day-500kv-bac-nam-mach-1/
-title: "[09 · Lịch sử Việt Nam] : Đường dây 500 kV Bắc–Nam — Nối liền một dòng điện"
+title: "[08 · Lịch sử Việt Nam] : Đường dây 500 kV Bắc–Nam — Nối liền một dòng điện"
 subtitle: "Từ dòng Đà qua Trường Sơn: một quyết định lớn, hàng vạn bàn tay và những người không trở về"
 history-date: "05-27"
 series: "Lịch sử Việt Nam"
-series_order: 9
+series_order: 8
 series_url: "/series/lich-su-viet-nam/"
 cover-img: "/posts/2026/11/21/duong-day-500kv-bac-nam-mach-1/cover.jpg"
 thumbnail-img: "/posts/2026/11/21/duong-day-500kv-bac-nam-mach-1/cover.jpg"

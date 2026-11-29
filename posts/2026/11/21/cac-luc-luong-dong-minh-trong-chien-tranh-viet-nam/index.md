@@ -2,11 +2,11 @@
 layout: post
 date: "2026-11-21 00:00:00 +0700"
 permalink: /post/cac-luc-luong-dong-minh-trong-chien-tranh-viet-nam/
-title: "[06 · Lịch sử Việt Nam] : Không chỉ có quân Mỹ"
+title: "[12 · Hòa bình không dễ có] : Không chỉ có quân Mỹ"
 subtitle: "Các lực lượng đồng minh của Mỹ trong chiến tranh Việt Nam — và những điều cần nhớ cho đúng"
-series: "Lịch sử Việt Nam"
-series_order: 6
-series_url: "/series/lich-su-viet-nam/"
+series: "Hòa bình không dễ có"
+series_order: 12
+series_url: "/series/hoa-binh-khong-de-co/"
 cover-img: "/posts/2026/11/21/cac-luc-luong-dong-minh-trong-chien-tranh-viet-nam/cover.jpg"
 thumbnail-img: "/posts/2026/11/21/cac-luc-luong-dong-minh-trong-chien-tranh-viet-nam/cover.jpg"
 tags: [lịch sử Việt Nam, chiến tranh Việt Nam, ký ức chiến tranh]

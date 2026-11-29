@@ -2,11 +2,11 @@
 layout: post
 date: "2026-11-21 00:00:00 +0700"
 permalink: /post/viet-nam-gia-nhap-asean-1995/
-title: "[10 · Lịch sử Việt Nam] : 1995 — Việt Nam gia nhập ASEAN"
+title: "[09 · Lịch sử Việt Nam] : 1995 — Việt Nam gia nhập ASEAN"
 subtitle: "Một lá cờ được kéo lên, một khoảng cách được thu hẹp — và những việc phải làm sau ngày mở cửa"
 history-date: "07-28"
 series: "Lịch sử Việt Nam"
-series_order: 10
+series_order: 9
 series_url: "/series/lich-su-viet-nam/"
 cover-img: "/posts/2026/11/21/viet-nam-gia-nhap-asean-1995/cover.jpg"
 thumbnail-img: "/posts/2026/11/21/viet-nam-gia-nhap-asean-1995/cover.jpg"
