@@ -773,15 +773,15 @@ body:has(.home-info-stack) .container-md > .row > [class*="col-"] {
 }
 .home-search,
 .home-tag-filter {
-  width: 100%;
   height: 2.65rem;
   border: 1px solid rgba(29, 29, 43, 0.12);
   border-radius: 0.75rem;
   background: rgba(255, 255, 255, 0.82);
   color: var(--ink);
   font: inherit;
-  font-size: 0.88rem;
   outline: none;
+  width: 100%;
+  font-size: 0.88rem;
 }
 .home-search {
   padding: 0 3rem 0 2.75rem;

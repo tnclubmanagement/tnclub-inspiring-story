@@ -7,10 +7,21 @@
 @radius-pill: 999px;
 @radius-card: 1rem;
 @shadow-card: 0 10px 25px rgba(48, 42, 35, 0.06);
+@control-radius: 0.75rem;
 
 .focus-ring() {
   outline: 2px solid @color-ink;
   outline-offset: 2px;
+}
+
+.control-field(@height: 2.65rem; @background: rgba(255, 255, 255, 0.82)) {
+  height: @height;
+  border: 1px solid rgba(29, 29, 43, 0.12);
+  border-radius: @control-radius;
+  background: @background;
+  color: var(--ink);
+  font: inherit;
+  outline: none;
 }
 
 .card-surface() {
