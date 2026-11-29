@@ -261,6 +261,9 @@ body:has(.home-landing) .container-md > .row > [class*="col-"] {
 .landing-intro:hover .landing-intro-image img {
   transform: scale(1.08);
 }
+.landing-intro:hover .landing-intro-note {
+  transform: rotate(2deg) translateY(-0.25rem);
+}
 .landing-intro-orbit {
   position: absolute;
   display: block;
@@ -297,9 +300,6 @@ body:has(.home-landing) .container-md > .row > [class*="col-"] {
   line-height: 1.1 !important;
   transform: rotate(-4deg);
   transition: transform 350ms ease;
-}
-.landing-intro:hover .landing-intro-note {
-  transform: rotate(2deg) translateY(-0.25rem);
 }
 .home-info-stack {
   display: grid;
