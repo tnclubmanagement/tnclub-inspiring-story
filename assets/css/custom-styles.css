@@ -393,6 +393,7 @@ body {
   font-size: 1.05rem;
   line-height: 1.15;
   -webkit-box-orient: vertical;
+  line-clamp: 2;
   -webkit-line-clamp: 2;
 }
 .featured-story-content h3 a {
@@ -408,6 +409,7 @@ body {
   font-size: 0.78rem;
   line-height: 1.5;
   -webkit-box-orient: vertical;
+  line-clamp: 2;
   -webkit-line-clamp: 2;
 }
 .featured-story-more {
