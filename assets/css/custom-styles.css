@@ -222,6 +222,7 @@ body {
   backdrop-filter: blur(36px) saturate(220%);
   -webkit-backdrop-filter: blur(36px) saturate(220%);
   border: 1px solid var(--glass-border);
+  border-radius: 0;
   box-shadow: inset 0 1px 1px #ffffff, inset 0 -20px 30px -18px rgba(255, 255, 255, 0.6), 0 20px 44px rgba(31, 38, 70, 0.16);
 }
 .glass-surface::before {
@@ -358,6 +359,9 @@ body {
 .featured-story-card[hidden] {
   display: none;
 }
+.featured-story-card:hover .featured-story-image img {
+  transform: scale(1.05);
+}
 .featured-story-image {
   display: block;
   aspect-ratio: 1.45 / 1;
@@ -370,9 +374,6 @@ body {
   height: 100%;
   object-fit: cover;
   transition: transform 0.45s ease;
-}
-.featured-story-card:hover .featured-story-image img {
-  transform: scale(1.05);
 }
 .featured-story-content {
   display: flex;

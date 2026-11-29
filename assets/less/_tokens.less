@@ -8,10 +8,21 @@
 @radius-card: 1rem;
 @shadow-card: 0 10px 25px rgba(48, 42, 35, 0.06);
 @control-radius: 0.75rem;
+@glass-radius: 1rem;
+@glass-shadow: 0 20px 44px rgba(31, 38, 70, 0.16);
 
 .focus-ring() {
   outline: 2px solid @color-ink;
   outline-offset: 2px;
+}
+
+.glass-surface-base(@radius: @glass-radius) {
+  border: 1px solid var(--glass-border);
+  border-radius: @radius;
+}
+
+.lift-transition(@duration: 0.2s) {
+  transition: transform @duration ease, box-shadow @duration ease;
 }
 
 .control-field(@height: 2.65rem; @background: rgba(255, 255, 255, 0.82)) {
