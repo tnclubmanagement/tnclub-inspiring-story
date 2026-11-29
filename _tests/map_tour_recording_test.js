@@ -24,6 +24,40 @@ test('series resources and the timeline are colocated with the page', () => {
   });
 });
 
+test('peace timeline covers twelve unique stops and three archive clips', () => {
+  const dir = path.join(__dirname, '../series/hoa-binh-khong-de-co');
+  const timeline = JSON.parse(fs.readFileSync(path.join(dir, 'tour.json'), 'utf8'));
+  assert.equal(timeline.series, 'Hòa bình không dễ có');
+  assert.equal(timeline.lang, 'vi');
+  assert.equal(timeline.cues[0].start, 0);
+  assert.equal(timeline.cues[0].type, 'intro');
+  assert.ok(fs.statSync(path.join(dir, 'hoa-binh-khong-de-co.mp3')).size > 0);
+  const stops = timeline.cues.filter((cue) => cue.type === 'stop');
+  assert.equal(stops.length, 12);
+  assert.equal(new Set(stops.map((cue) => cue.post)).size, 12);
+  assert.deepEqual(stops.filter((cue) => cue.archive).map((cue) => cue.post), [
+    '/post/hoa-binh-khong-de-co-02-tay-tien/',
+    '/post/hoa-binh-khong-de-co-05-mau-than-o-hue/',
+    '/post/hoa-binh-khong-de-co-04-ha-noi-12-ngay-dem/'
+  ]);
+  timeline.cues.forEach((cue, i) => {
+    assert.ok(cue.start >= 0 && cue.start < timeline.duration);
+    if (i) assert.ok(cue.start > timeline.cues[i - 1].start);
+  });
+});
+
+test('selects the recording for the active series without replacing the history recording', () => {
+  const h = setup({ seriesName: () => 'Hòa bình không dễ có' });
+  h.config.recordedTours = [{
+    audio: '/blog/series/hoa-binh-khong-de-co/hoa-binh-khong-de-co.mp3',
+    timeline: { ...h.config.recordedTour.timeline, series: 'Hòa bình không dễ có' }
+  }];
+  h.controller.start();
+  assert.equal(h.audio[0].src, h.config.recordedTours[0].audio);
+  assert.equal(h.config.recordedTour.timeline.series, 'Lịch sử Việt Nam');
+  h.controller.stop();
+});
+
 function setup(overrides = {}) {
   function element() {
     return {

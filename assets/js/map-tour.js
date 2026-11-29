@@ -320,8 +320,15 @@
     var recordedNext = null;
     var recordedActive = false;
 
+    function recordedTrack() {
+      return [cfg.recordedTour].concat(cfg.recordedTours || []).filter(function (track) {
+        var meta = track && (track.timeline || track);
+        return meta && meta.series === ctx.seriesName() && meta.lang === cfg.lang;
+      })[0];
+    }
+
     function recordedCues(seq) {
-      var track = cfg.recordedTour;
+      var track = recordedTrack();
       var timeline = track && track.timeline;
       if (!preferClip() || !timeline || timeline.series !== ctx.seriesName() || timeline.lang !== cfg.lang) return null;
       var cues = timeline.cues;
@@ -372,7 +379,7 @@
             restoring = false;
             update();
           };
-          a.src = cfg.recordedTour.audio;
+          a.src = recordedTrack().audio;
           a.muted = tour.muted;
           if (a.readyState >= 1) a.onloadedmetadata();
           else if (!restoring) update();
@@ -449,7 +456,7 @@
             openQuickview(item.entry.d);
           } else {
             hideStopMarker();
-            tourYearEl.textContent = cfg.recordedTour.timeline.series;
+            tourYearEl.textContent = recordedTrack().timeline.series;
             tourTitleEl.textContent = item.cue.title || '';
             tourSubEl.textContent = '';
             tourProgEl.textContent = '';
@@ -526,7 +533,7 @@
     // "hồi sinh" khi bấm ▶→⏹→▶ nhanh, nguồn gốc tiếng chồng tiếng).
     function alive(gen) { return tour.on && !tour.stopNow && tour.gen === gen; }
     async function runTour(seq, gen) {
-      var track = cfg.recordedTour;
+      var track = recordedTrack();
       if (preferClip() && track && track.timelineUrl && !track.timeline &&
           track.series === ctx.seriesName() && track.lang === cfg.lang) {
         var controller = new AbortController();

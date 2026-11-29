@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "series": "Hòa bình không dễ có",
+  "lang": "vi",
+  "duration": 176.88,
+  "alignment": "estimated",
+  "alignment_method": "local-asr-word-timestamps",
+  "source_file": "cartesia_2026-11-29T06_12_23Z_Minh_sonic-3.6_vi-VN.wav",
+  "cues": [
+    { "start": 0, "type": "intro", "title": "Hòa bình không dễ có" },
+    { "start": 11.62, "type": "stop", "post": "/post/hoa-binh-khong-de-co-02-tay-tien/", "archive": true },
+    { "start": 23.24, "type": "stop", "post": "/post/lich-su-7-thang-5-1954/" },
+    { "start": 35.48, "type": "stop", "post": "/post/hoa-binh-khong-de-co-07-hien-luong-ben-hai/" },
+    { "start": 47.9, "type": "stop", "post": "/post/cac-luc-luong-dong-minh-trong-chien-tranh-viet-nam/" },
+    { "start": 62.98, "type": "stop", "post": "/post/hoa-binh-khong-de-co-03-dia-dao-cu-chi/" },
+    { "start": 74.9, "type": "stop", "post": "/post/hoa-binh-khong-de-co-01-nga-ba-dong-loc/" },
+    { "start": 85.94, "type": "stop", "post": "/post/hoa-binh-khong-de-co-05-mau-than-o-hue/", "archive": true },
+    { "start": 101.18, "type": "stop", "post": "/post/hoa-binh-khong-de-co-04-ha-noi-12-ngay-dem/", "archive": true },
+    { "start": 115.44, "type": "stop", "post": "/post/hoa-binh-khong-de-co-06-thanh-co-quang-tri/" },
+    { "start": 128.44, "type": "stop", "post": "/post/hoa-binh-khong-de-co-08-chien-tranh-bien-gioi-tay-nam/" },
+    { "start": 145.92, "type": "stop", "post": "/post/hoa-binh-khong-de-co-09-bien-gioi-phia-bac/" },
+    { "start": 159.96, "type": "stop", "post": "/post/hoa-binh-khong-de-co-10-nhung-nguoi-o-lai/" }
+  ]
+}

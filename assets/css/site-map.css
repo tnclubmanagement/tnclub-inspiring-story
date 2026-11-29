@@ -159,9 +159,6 @@
 .drop-item-active::after, .drop-group-title-active::after { content: "✓"; color: #f5a623; margin-left: auto; }
 .drop-item .fi, .athlete-qv-grid dd .fi {
   flex: none;
-  margin-right: 0.55em;
-  border-radius: 2px;
-  box-shadow: 0 0 0 1px var(--hairline);
 }
 /* Dropdown quốc gia: nhóm theo châu lục, nhiều cột */
 .map-country-dialog {
