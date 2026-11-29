@@ -330,10 +330,13 @@
       var resolved = cues.map(function (cue, i) {
         if (!Number.isFinite(cue.start) || cue.start < 0 || cue.start >= timeline.duration ||
             (i && cue.start <= cues[i - 1].start)) return null;
-        if (cue.type !== 'stop') return { cue: cue };
-        stops++;
+        if (cue.type !== 'stop' && cue.type !== 'archive') return { cue: cue };
+        if (cue.type === 'stop') stops++;
         var en = seq.find(function (entry) { return entry.d.id === cue.post; });
-        return en ? { cue: cue, entry: en, index: stops } : null;
+        var stopIndex = cue.type === 'stop' ? stops : cues.filter(function (c) {
+          return c.type === 'stop';
+        }).findIndex(function (c) { return c.post === cue.post; }) + 1;
+        return en && stopIndex ? { cue: cue, entry: en, index: stopIndex } : null;
       });
       return stops === seq.length && resolved.every(Boolean) ? resolved : null;
     }
@@ -345,6 +348,45 @@
         if (!tourAudio) tourAudio = new Audio();
         var a = tourAudio;
         var index = -1, done = false;
+        var archivePlayed = new Set();
+        var clip = null, clipTimer = null;
+        function clearArchive() {
+          clearTimeout(clipTimer);
+          if (clip) {
+            clip.onended = clip.onerror = clip.onplaying = null;
+            clip.pause();
+            clip = null;
+          }
+          tourAudio = a;
+          a.muted = tour.muted;
+        }
+        function resumeNarration() {
+          if (done || !alive(gen)) return;
+          clearArchive();
+          update();
+          if (!tour.paused) {
+            try { a.play().catch(function () { if (!done) finish(false); }); }
+            catch (err) { finish(false); }
+          }
+        }
+        function insertArchive(item) {
+          archivePlayed.add(index);
+          a.pause();
+          a.currentTime = item.cue.type === 'archive' ? item.cue.start : cues[index + 1].cue.start;
+          clip = new Audio();
+          var currentClip = clip;
+          tourAudio = clip;
+          clip.src = item.entry.d.tourAudio;
+          clip.muted = tour.muted;
+          function completed() {
+            if (!done && clip === currentClip && alive(gen)) resumeNarration();
+          }
+          clip.onended = clip.onerror = completed;
+          clipTimer = setTimeout(completed, 15000);
+          clip.onplaying = function () { clearTimeout(clipTimer); };
+          try { clip.play().catch(completed); }
+          catch (err) { completed(); }
+        }
         recordedActive = true;
         a.src = cfg.recordedTour.audio;
         a.muted = tour.muted;
@@ -352,6 +394,7 @@
           if (done) return;
           done = true;
           clearTimeout(loadTimer);
+          clearArchive();
           a.onended = a.onerror = a.ontimeupdate = a.onplaying = null;
           a.pause();
           recordedNext = null;
@@ -360,10 +403,17 @@
           resolve(ok);
         }
         function update() {
+          if (done || clip) return;
           if (!alive(gen)) { finish(true); return; }
           var next = 0;
           for (var j = 1; j < cues.length && cues[j].cue.start <= a.currentTime; j++) next = j;
           if (next === index) return;
+          var previous = cues[index];
+          if (next > index && previous && previous.cue.archive && previous.entry &&
+              previous.entry.d.tourAudio && !archivePlayed.has(index)) {
+            insertArchive(previous);
+            return;
+          }
           index = next;
           var item = cues[index];
           if (item.entry) {
@@ -384,11 +434,19 @@
             tourProgEl.textContent = '';
             if (autoCenter()) map.fitBounds(L.latLngBounds(seq.map(function (en) { return en.marker.getLatLng(); })), { padding: [50, 50], animate: !animOff() });
           }
+          if (item.cue.type === 'archive' && item.entry.d.tourAudio && !archivePlayed.has(index)) insertArchive(item);
         }
         recordedNext = function () {
           if (index + 1 >= cues.length) { finish(true); return; }
+          var wasArchive = !!clip;
+          archivePlayed.add(index);
+          clearArchive();
           a.currentTime = cues[index + 1].cue.start;
           update();
+          if (wasArchive && !tour.paused) {
+            try { a.play().catch(function () { if (!done) finish(false); }); }
+            catch (err) { finish(false); }
+          }
         };
         tour.endSpeech = function () { finish(true); };
         a.ontimeupdate = update;
