@@ -146,6 +146,12 @@
   "lang": {{ site.active_lang | jsonify }},
   "defaultLang": {{ site.default_lang | jsonify }},
   "locale": {{ s.js.locale | default: "vi-VN" | jsonify }},
+  "recordedTour": {
+    "series": "Lịch sử Việt Nam",
+    "lang": "vi",
+    "audio": {{ '/series/lich-su-viet-nam/lich-su-viet-nam.mp3' | relative_url | jsonify }},
+    "timelineUrl": {{ '/series/lich-su-viet-nam/tour.json' | relative_url | jsonify }}
+  },
   "music": [
     {{ '/assets/audio/meditation-impromptu-01.mp3' | relative_url | jsonify }},
     {{ '/assets/audio/meditation-impromptu-02.mp3' | relative_url | jsonify }},
@@ -161,5 +167,5 @@ window.__mapStrings = JSON.parse(document.getElementById('athlete-map-data').get
 <script src="{{ '/assets/js/site-storage.js?v=tour-10' | relative_url }}"></script>
 <script src="{{ '/assets/js/map-geo.js?v=tour-10' | relative_url }}"></script>
 <script src="{{ '/assets/js/map-weather.js?v=tour-10' | relative_url }}"></script>
-<script src="{{ '/assets/js/map-tour.js?v=tour-10' | relative_url }}"></script>
+<script src="{{ '/assets/js/map-tour.js?v=tour-12' | relative_url }}"></script>
 <script src="{{ '/assets/js/site-map.js?v=tour-10' | relative_url }}"></script>

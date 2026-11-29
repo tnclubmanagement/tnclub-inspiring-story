@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "series": "Lịch sử Việt Nam",
+  "lang": "vi",
+  "duration": 163.6,
+  "alignment": "estimated",
+  "removed_source_range": [79, 97],
+  "cues": [
+    { "start": 0, "type": "intro", "title": "Lịch sử Việt Nam" },
+    { "start": 26.15, "type": "stop", "post": "/post/lich-su-22-thang-12-1944/" },
+    { "start": 43.77, "type": "stop", "post": "/post/lich-su-19-thang-8-1945/" },
+    { "start": 55, "type": "stop", "post": "/post/lich-su-2-thang-9-1945/" },
+    { "start": 68.9, "type": "stop", "post": "/post/lich-su-10-thang-10-1954/" },
+    { "start": 79, "type": "stop", "post": "/post/lich-su-30-thang-4-1975/" },
+    { "start": 94, "type": "stop", "post": "/post/buoc-ngoat-doi-moi-1986/" },
+    { "start": 110.65, "type": "stop", "post": "/post/duong-day-500kv-bac-nam-mach-1/" },
+    { "start": 124.7, "type": "stop", "post": "/post/viet-nam-gia-nhap-asean-1995/" },
+    { "start": 140.99, "type": "stop", "post": "/post/nhan-vat-lich-su-viet-nam/" },
+    { "start": 153.45, "type": "outro", "title": "Cảm ơn bạn đã cùng lắng nghe" }
+  ]
+}

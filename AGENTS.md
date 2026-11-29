@@ -119,6 +119,17 @@ mục dưới đây trước khi coi là "xong" (trừ khi người dùng nói r
   `MapTour.init(ctx)`, `site-map.js` chỉ truyền context: map, entries,
   openQuickview, tx, licon, seriesName), chuỗi UI ở `strings.yml` mục `map` (khóa
   `play_tour`…`tour_date`, `tour_intro`).
+- Tài nguyên chuyên đề đặt cùng trang chuyên đề, không đặt vào thư mục
+  một bài riêng hoặc tạo thêm `posts/series/`. Lịch sử Việt Nam dùng
+  `series/lich-su-viet-nam/`: `index.md` (nguồn HTML/Liquid), `cover.jpg`,
+  `lich-su-viet-nam.mp3` và `tour.json`. Audio đã bỏ đoạn 01:19–01:37 của
+  bản gốc. `tour.json` chứa cue theo giây và permalink pin;
+  `alignment: estimated` nghĩa là các cue chưa được nghe duyệt chính xác.
+  Include truyền audio và URL schema qua `relative_url` vào
+  `cfg.recordedTour`; JS tải schema khi bắt đầu, chỉ dùng khi VI, chọn giọng clip và tập
+  pin đang hiện khớp đủ timeline. Pause/mute/next dùng chung một audio;
+  next seek tới cue tiếp, không cắt file. Test bằng
+  `node --test _tests/map_tour_recording_test.js`.
 - Front matter bài viết được chuẩn hóa bởi `_tests/post.schema.json`
   (port từ `tnclub-yedas`, bỏ rule tag miền vì site này không có bài ẩm
   thực) — kiểm tra bằng `bundle exec ruby _tests/post_frontmatter_test.rb`

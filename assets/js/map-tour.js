@@ -317,6 +317,91 @@
       tourProgEl.textContent = idx + '/' + total;
     }
 
+    var recordedNext = null;
+    var recordedActive = false;
+
+    function recordedCues(seq) {
+      var track = cfg.recordedTour;
+      var timeline = track && track.timeline;
+      if (!preferClip() || !timeline || timeline.series !== ctx.seriesName() || timeline.lang !== cfg.lang) return null;
+      var cues = timeline.cues;
+      if (!Array.isArray(cues) || !cues.length || cues[0].start !== 0) return null;
+      var stops = 0;
+      var resolved = cues.map(function (cue, i) {
+        if (!Number.isFinite(cue.start) || cue.start < 0 || cue.start >= timeline.duration ||
+            (i && cue.start <= cues[i - 1].start)) return null;
+        if (cue.type !== 'stop') return { cue: cue };
+        stops++;
+        var en = seq.find(function (entry) { return entry.d.id === cue.post; });
+        return en ? { cue: cue, entry: en, index: stops } : null;
+      });
+      return stops === seq.length && resolved.every(Boolean) ? resolved : null;
+    }
+
+    function playRecordedTour(seq, gen, cues) {
+      return new Promise(function (resolve) {
+        if (!alive(gen)) { resolve(true); return; }
+        if (synth) synth.cancel();
+        if (!tourAudio) tourAudio = new Audio();
+        var a = tourAudio;
+        var index = -1, done = false;
+        recordedActive = true;
+        a.src = cfg.recordedTour.audio;
+        a.muted = tour.muted;
+        function finish(ok) {
+          if (done) return;
+          done = true;
+          clearTimeout(loadTimer);
+          a.onended = a.onerror = a.ontimeupdate = a.onplaying = null;
+          a.pause();
+          recordedNext = null;
+          recordedActive = false;
+          tour.endSpeech = null;
+          resolve(ok);
+        }
+        function update() {
+          if (!alive(gen)) { finish(true); return; }
+          var next = 0;
+          for (var j = 1; j < cues.length && cues[j].cue.start <= a.currentTime; j++) next = j;
+          if (next === index) return;
+          index = next;
+          var item = cues[index];
+          if (item.entry) {
+            revealStopMarker(item.entry);
+            renderTourStop(item.entry.d, item.index, seq.length);
+            openQuickview(item.entry.d);
+            if (autoCenter()) {
+              var ll = item.entry.marker.getLatLng();
+              var zoom = Math.max(map.getZoom(), 6);
+              if (animOff()) map.setView(ll, zoom, { animate: false });
+              else map.flyTo(ll, zoom, { duration: 1.5 });
+            }
+          } else {
+            hideStopMarker();
+            tourYearEl.textContent = cfg.recordedTour.timeline.series;
+            tourTitleEl.textContent = item.cue.title || '';
+            tourSubEl.textContent = '';
+            tourProgEl.textContent = '';
+            if (autoCenter()) map.fitBounds(L.latLngBounds(seq.map(function (en) { return en.marker.getLatLng(); })), { padding: [50, 50], animate: !animOff() });
+          }
+        }
+        recordedNext = function () {
+          if (index + 1 >= cues.length) { finish(true); return; }
+          a.currentTime = cues[index + 1].cue.start;
+          update();
+        };
+        tour.endSpeech = function () { finish(true); };
+        a.ontimeupdate = update;
+        a.onended = function () { finish(true); };
+        a.onerror = function () { finish(false); };
+        var loadTimer = setTimeout(function () { if (!tour.paused) finish(false); }, 15000);
+        a.onplaying = function () { clearTimeout(loadTimer); };
+        update();
+        try { a.play().catch(function () { finish(false); }); }
+        catch (err) { finish(false); }
+      });
+    }
+
     function startTour() {
       if (tour.on) return;
       var seq = entries.filter(function (en) { return en._vis !== false; }).sort(tourCompare);
@@ -325,6 +410,11 @@
       tour.stopNow = false;
       tour.skip = false;
       tour.paused = false;
+      if (pauseBtn) {
+        pauseBtn.innerHTML = licon('l-pause');
+        pauseBtn.title = tx('pause_tour');
+        pauseBtn.setAttribute('aria-label', pauseBtn.title);
+      }
       tour.gen++;
       if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
       tourBar.hidden = false;
@@ -360,6 +450,28 @@
     // "hồi sinh" khi bấm ▶→⏹→▶ nhanh, nguồn gốc tiếng chồng tiếng).
     function alive(gen) { return tour.on && !tour.stopNow && tour.gen === gen; }
     async function runTour(seq, gen) {
+      var track = cfg.recordedTour;
+      if (preferClip() && track && track.timelineUrl && !track.timeline &&
+          track.series === ctx.seriesName() && track.lang === cfg.lang) {
+        var controller = new AbortController();
+        var timeout = setTimeout(function () { controller.abort(); }, 5000);
+        try {
+          var response = await fetch(track.timelineUrl, { signal: controller.signal });
+          if (!response.ok) throw new Error('Tour timeline HTTP ' + response.status);
+          track.timeline = await response.json();
+        } catch (err) {
+          if (window.console) console.warn('[map-tour] timeline unavailable', err);
+        } finally {
+          clearTimeout(timeout);
+        }
+        if (!alive(gen)) return;
+      }
+      var cues = recordedCues(seq);
+      if (cues) {
+        var played = await playRecordedTour(seq, gen, cues);
+        if (!alive(gen)) return;
+        if (played) { stopTour(); return; }
+      }
       // Lời giới thiệu: thu nhỏ bản đồ về khung trọn chuyên đề rồi đọc
       // intro ("Chuyên đề X — N điểm theo mốc thời gian") trước điểm đầu.
       var seqBounds = L.latLngBounds(seq.map(function (en) { return en.marker.getLatLng(); }));
@@ -415,6 +527,7 @@
       var act = btn.dataset.act;
       if (act === 'stop') stopTour();
       else if (act === 'next') {
+        if (recordedNext) { recordedNext(); return; }
         // Nhảy sang điểm kế: cắt lời đọc hiện tại, cờ skip làm mọi
         // chờ đợi (bay + đọc) kết thúc ngay → next() đi tiếp.
         tour.skip = true;
@@ -443,7 +556,7 @@
         tour.muted = !tour.muted;
         if (tourMusic) tourMusic.muted = tour.muted;
         if (tourAudio) tourAudio.muted = tour.muted;
-        if (tour.muted && synth) {
+        if (tour.muted && synth && !recordedActive) {
           synth.cancel();
           if (tour.endSpeech) tour.endSpeech();
         }
