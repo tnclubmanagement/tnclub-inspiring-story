@@ -379,7 +379,13 @@ body:has(.map-country-dialog[open]) { overflow: hidden; }
     top: 56px;
     max-width: calc(100% - 24px);
     width: calc(100% - 24px);
+    flex-wrap: wrap;
+    gap: 0.35rem 0.5rem;
+    padding: 0.45rem 0.6rem;
   }
+  /* Màn nhỏ: info một hàng, controls một hàng — chữ không bị nút cắt */
+  .map-tour-info { flex-basis: 100%; gap: 0.5rem; }
+  .map-tour-controls { flex: 1; justify-content: flex-end; }
   .map-tour-sub { display: none; }
 }
 /* Tổng số điểm đang hiện — giữa phía trên, tránh nút zoom (trái) và quick view (phải) */
