@@ -1,6 +1,6 @@
 /* Homepage uses a quieter editorial surface; article pages keep their own theme. */
 body:has(.home-controls) {
-  background: #f6f4ef;
+  background: var(--theme-bg);
 }
 
 /* ---------- Chiều rộng nội dung thống nhất toàn site ----------
@@ -28,8 +28,8 @@ body:has(.home-controls) #bg-blobs {
 
 body:has(.home-controls) .landing-intro {
   max-width: 900px;
-  background: #fff;
-  border: 1px solid #e7e1d8;
+  background: var(--theme-surface);
+  border: 1px solid var(--theme-border);
   border-radius: 1rem;
   box-shadow: 0 18px 45px rgba(48, 42, 35, 0.08);
   backdrop-filter: none;
@@ -37,17 +37,17 @@ body:has(.home-controls) .landing-intro {
 }
 
 body:has(.home-controls) .home-controls {
-  border-color: #e7e1d8;
-  background: rgba(255, 255, 255, 0.86);
+  border-color: var(--theme-border);
+  background: var(--theme-controls-surface);
   box-shadow: 0 10px 25px rgba(48, 42, 35, 0.06);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
 
 body:has(.home-controls) .post-preview {
-  border: 1px solid #e7e1d8;
+  border: 1px solid var(--theme-border);
   border-radius: 0.8rem;
-  background: #fff;
+  background: var(--theme-surface);
   box-shadow: 0 10px 25px rgba(48, 42, 35, 0.06);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
