@@ -78,7 +78,7 @@ mục dưới đây trước khi coi là "xong" (trừ khi người dùng nói r
   `bundle exec ruby scripts/search_index_test.rb` và
   `node --test scripts/search_test.js`. CI lưu cache search giữa các build.
 - Bản đồ (trang `/map/`, port từ `tnclub-yedas`): `_includes/site-map.html`
-  + `assets/{js,css}/{site-map,map-weather,map-pins}.*` + plugin
+  + `assets/{js,css}/{site-map,map-tour,map-weather,map-pins}.*` + plugin
   `_plugins/map_pins_index.rb` xuất `/map-pins.bin` (XOR+base64, key
   `inspiring-map-pins-v1` phải khớp giữa plugin và `map-pins.js`).
   Pin lấy từ front matter `geo: [lat, lng]` của bài `layout: post`.
@@ -110,8 +110,9 @@ mục dưới đây trước khi coi là "xong" (trừ khi người dùng nói r
   Năm sự kiện: `event_year` ghi đè,
   không có thì đoán từ title/permalink (`eventYearOf` trong map-pins.js,
   đã loại đoạn /YYYY/MM/DD/ của URL đăng bài); bài thiếu năm xếp sau theo
-  `series_order`. Logic tour nằm trong `site-map.js` (khối
-  "Auto-play chuyên đề"), chuỗi UI ở `strings.yml` mục `map` (khóa
+  `series_order`. Logic tour nằm trong `assets/js/map-tour.js` (module
+  `MapTour.init(ctx)`, `site-map.js` chỉ truyền context: map, entries,
+  openQuickview, tx, licon, seriesName), chuỗi UI ở `strings.yml` mục `map` (khóa
   `play_tour`…`tour_date`, `tour_intro`).
 - Front matter bài viết được chuẩn hóa bởi `_tests/post.schema.json`
   (port từ `tnclub-yedas`, bỏ rule tag miền vì site này không có bài ẩm
