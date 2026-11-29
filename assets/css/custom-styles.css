@@ -283,7 +283,7 @@ body {
 }
 .featured-stories-heading h2 {
   margin: 0;
-  color: #1e2a5a;
+  color: var(--theme-text, #1e2a5a);
   font-size: clamp(2rem, 4vw, 3.3rem);
   letter-spacing: -0.06em;
 }
@@ -405,7 +405,7 @@ body {
   min-height: 4.6em;
   margin: 0 0 0.9rem;
   overflow: hidden;
-  color: #7b8192;
+  color: var(--theme-muted, #7b8192);
   font-size: 0.78rem;
   line-height: 1.5;
   -webkit-box-orient: vertical;
@@ -1388,15 +1388,6 @@ body {
   color: var(--theme-text);
   border-color: var(--theme-border);
 }
-:root[data-theme="dark"] .home-hero-clean h1,
-:root[data-theme="dark"] .history-calendar-heading h2,
-:root[data-theme="dark"] .history-calendar-nav h3,
-:root[data-theme="dark"] .history-calendar-day,
-:root[data-theme="dark"] .series-hero h1,
-:root[data-theme="dark"] .series-hero-aside p,
-:root[data-theme="dark"] .featured-stories-heading h2 {
-  color: var(--theme-text);
-}
 :root[data-theme="dark"] .home-hero-visual::before,
 :root[data-theme="dark"] .home-hero-note,
 :root[data-theme="dark"] .history-calendar,
@@ -1405,15 +1396,6 @@ body {
   background: var(--theme-surface-soft);
   border-color: var(--theme-border);
   color: var(--theme-text);
-}
-:root[data-theme="dark"] .home-hero-lead,
-:root[data-theme="dark"] .history-calendar-heading p:not(.home-eyebrow),
-:root[data-theme="dark"] .series-landing-intro,
-:root[data-theme="dark"] .series-hero-caption,
-:root[data-theme="dark"] .featured-story-card p,
-:root[data-theme="dark"] .home-info-content,
-:root[data-theme="dark"] .home-info-card p {
-  color: var(--theme-muted);
 }
 :root[data-theme="dark"] .navbar-custom {
   background: rgba(32, 36, 47, 0.92) !important;

@@ -96,7 +96,7 @@ body:has(.home-landing) .container-md > .row > [class*="col-"] {
 }
 .home-hero-clean h1 {
   margin: 0;
-  color: #1e2a5a;
+  color: var(--theme-text, #1e2a5a);
   font-size: clamp(3rem, 6vw, 5.7rem);
   font-weight: 800;
   letter-spacing: -0.07em;
@@ -109,7 +109,7 @@ body:has(.home-landing) .container-md > .row > [class*="col-"] {
 .home-hero-lead {
   max-width: 27rem;
   margin: 1.7rem 0 2rem;
-  color: #6f7486;
+  color: var(--theme-muted, #6f7486);
   font-size: 1rem;
   line-height: 1.75;
 }
@@ -176,7 +176,7 @@ body:has(.home-landing) .container-md > .row > [class*="col-"] {
   padding: 0.85rem 1.1rem;
   background: var(--theme-bg);
   opacity: 0.86;
-  color: #1e2a5a;
+  color: var(--theme-text, #1e2a5a);
   font-family: var(--font-subtitle);
   font-size: 1.25rem;
   line-height: 1.1;
