@@ -21,6 +21,11 @@ place_country: "China"
 Có những người bước ra khỏi nghịch cảnh để tìm một cuộc sống dễ dàng hơn.
 Lưu Tú Tường lại chọn quay về nơi mình từng muốn rời đi nhất.
 
+<figure class="story-audio">
+  <audio controls preload="metadata" aria-label="Nghe câu chuyện Lưu Tú Tường" src="{{ '/posts/2026/10/06/luu-xiu-tu-cong-me-den-giang-duong/luu-tu-tuong.mp3' | relative_url }}"></audio>
+  <figcaption>Nghe câu chuyện Lưu Tú Tường — Trở về để mở đường cho người khác. Bản kể riêng khoảng 6 phút 7 giây, giọng Minh (AI, Cartesia); không phải bản đọc nguyên văn bài viết.</figcaption>
+</figure>
+
 <figure class="story-figure story-figure-wide">
   <img src="source-00-history.jpg" alt="Lưu Tú Tường cùng mẹ trong những năm tháng đi học">
   <figcaption>Ảnh tư liệu thời Lưu Tú Tường còn đi học cùng mẹ. Ảnh: The Paper, ảnh tư liệu.</figcaption>

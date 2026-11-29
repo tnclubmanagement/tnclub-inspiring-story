@@ -73,7 +73,21 @@
       keepBuffer: 4, updateWhenZooming: false, updateWhenIdle: true
     }).addTo(map);
 
+    function selectPin(d) {
+      (entries || []).forEach(function (en) {
+        var markerEl = en.marker.getElement();
+        en.marker.setZIndexOffset(en.d === d ? 10000 : 0);
+        if (!markerEl) return;
+        markerEl.classList.remove('is-selected');
+        if (en.d === d) {
+          void markerEl.offsetWidth;
+          markerEl.classList.add('is-selected');
+        }
+      });
+    }
+
     function close() {
+      selectPin(null);
       qv.hidden = true;
       if (weather) weather.clear(); // dừng hiệu ứng + âm thanh thời tiết
       currentPin = null;
@@ -410,6 +424,7 @@
         }
         qv.hidden = false;
         currentPin = d;
+        selectPin(d);
         try { history.replaceState(null, '', pinHash(d)); } catch (e) {}
     }
 
@@ -774,6 +789,7 @@
         if (!mapEl) return;
         mapEl.classList.toggle('no-weather', st.get('map-weather', 'on') === 'off');
         mapEl.classList.toggle('no-anim', st.get('map-anim', 'on') === 'off');
+        mapEl.classList.toggle('no-pin-bounce', st.get('map-pin-bounce', 'on') === 'off');
       }
       if (weatherCb) {
         weatherCb.checked = st.get('map-weather', 'on') !== 'off';
@@ -799,6 +815,15 @@
         animCb.addEventListener('change', function () {
           st.set('map-anim', animCb.checked ? 'on' : 'off');
           applyFlags();
+        });
+      }
+      var bounceCb = document.getElementById('set-pin-bounce');
+      if (bounceCb) {
+        bounceCb.checked = st.get('map-pin-bounce', 'on') !== 'off';
+        bounceCb.addEventListener('change', function () {
+          st.set('map-pin-bounce', bounceCb.checked ? 'on' : 'off');
+          applyFlags();
+          selectPin(currentPin);
         });
       }
       var centerCb = document.getElementById('set-autocenter');

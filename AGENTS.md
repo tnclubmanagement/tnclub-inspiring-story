@@ -31,6 +31,13 @@ mục dưới đây trước khi coi là "xong" (trừ khi người dùng nói r
 
 ## Quy ước riêng của project này
 
+- CSS riêng trang chủ (hero, intro, info cards, nhạc và responsive tương ứng)
+  ở `assets/css/home.css`, nạp qua front matter `css` của `index.html` và
+  `index.en.html`, sau CSS chung của theme. Không chép các rule này trở lại
+  `custom-styles.css`; thẻ bài, bộ lọc và các thành phần dùng chung vẫn ở CSS chung.
+- Khi server local đang chạy, build kiểm tra phải dùng `--destination` riêng
+  ngoài `_site` để tránh ghi đè HTML local bằng URL có baseurl production.
+
 - Ruby: dùng Ruby 3.3 riêng qua `GEM_HOME=~/.gem-beautiful-jekyll`, KHÔNG
   dùng Ruby hệ thống (quá cũ) hay Ruby 4.0 của Homebrew (một số gem Jekyll
   cũ chưa tương thích). Chạy `./serve.sh` để tự xử lý việc này.

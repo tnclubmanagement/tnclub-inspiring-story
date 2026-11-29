@@ -205,6 +205,7 @@ vi:
     pref_weather: "Hiện thời tiết trên bản đồ"
     pref_wxsound: "Âm thanh thời tiết"
     pref_anim: "Hiệu ứng chuyển động"
+    pref_pin_bounce: "Nhún ghim khi được chọn"
     pref_autocenter: "Tự động căn giữa theo pin"
 en:
   nav:
@@ -409,4 +410,5 @@ en:
     pref_weather: "Show weather on map"
     pref_wxsound: "Weather sounds"
     pref_anim: "Motion effects"
+    pref_pin_bounce: "Bounce selected pin"
     pref_autocenter: "Auto-center on each pin"
