@@ -8,7 +8,7 @@ const sourceDir = join(root, "assets", "less");
 const outputDir = join(root, "assets", "css");
 
 const sources = readdirSync(sourceDir)
-  .filter((file) => extname(file) === ".less")
+  .filter((file) => extname(file) === ".less" && !file.startsWith("_"))
   .sort();
 
 for (const source of sources) {

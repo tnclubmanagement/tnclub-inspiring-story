@@ -1,0 +1,21 @@
+// Shared Less tokens and mixins. CSS custom properties remain the runtime
+// theme API; these values are compile-time helpers for repeated module styles.
+@color-ink: #1d1d2b;
+@color-muted: #6b6b7a;
+@color-line: #e7e1d8;
+@color-card: #fff;
+@radius-pill: 999px;
+@radius-card: 1rem;
+@shadow-card: 0 10px 25px rgba(48, 42, 35, 0.06);
+
+.focus-ring() {
+  outline: 2px solid @color-ink;
+  outline-offset: 2px;
+}
+
+.card-surface() {
+  border: 1px solid @color-line;
+  border-radius: @radius-card;
+  background: @color-card;
+  box-shadow: @shadow-card;
+}

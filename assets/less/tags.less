@@ -1,9 +1,7 @@
+@import (reference) "_tokens.less";
+
 /* Tag archive page styles. */
 @archive-bg: #f6f4ef;
-@line: #e7e1d8;
-@card: #fff;
-@shadow: 0 10px 25px rgba(48, 42, 35, 0.06);
-@radius: 1rem;
 
 body:has(.tag-archive) {
   background: @archive-bg;
@@ -30,8 +28,8 @@ body:has(.tag-archive) .container-md > .row > [class*="col-"] {
   gap: 0.4rem;
   margin: 0 0 1rem;
   padding: 0.75rem;
-  border: 1px solid @line;
-  border-radius: @radius;
+  border: 1px solid @color-line;
+  border-radius: @radius-card;
   background: rgba(255, 255, 255, 0.86);
 }
 
@@ -40,7 +38,7 @@ body:has(.tag-archive) .container-md > .row > [class*="col-"] {
   align-items: center;
   gap: 0.35rem;
   padding: 0.25rem 0.55rem;
-  border: 1px solid @line;
+  border: 1px solid @color-line;
   border-radius: 999px;
   background: #fff;
   color: var(--ink);
@@ -102,9 +100,7 @@ body:has(.tag-archive) .container-md > .row > [class*="col-"] {
   padding: 0.85rem;
   border: 1px solid color-mix(in srgb, var(--tag-accent) 28%, #e7e1d8);
   border-top: 4px solid var(--tag-accent);
-  border-radius: @radius;
-  background: @card;
-  box-shadow: @shadow;
+  .card-surface();
   scroll-margin-top: 6rem;
 }
 
@@ -173,9 +169,7 @@ body:has(.tag-archive) .container-md > .row > [class*="col-"] {
 
 .tag-archive-empty {
   padding: 3rem;
-  border: 1px solid @line;
-  border-radius: @radius;
-  background: @card;
+  .card-surface();
   text-align: center;
 }
 

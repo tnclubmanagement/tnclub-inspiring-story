@@ -30,10 +30,10 @@
   flex-direction: column;
   min-width: 0;
   padding: 1.3rem;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 20px;
+  border: 1px solid #e7e1d8;
+  border-radius: 1rem;
   background: rgba(255, 255, 255, 0.75);
-  box-shadow: 0 12px 35px rgba(40, 40, 70, 0.05);
+  box-shadow: 0 10px 25px rgba(48, 42, 35, 0.06);
 }
 .contact-channel-primary {
   background: linear-gradient(145deg, rgba(255, 243, 249, 0.95), rgba(255, 255, 255, 0.8));

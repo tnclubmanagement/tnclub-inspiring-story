@@ -84,6 +84,7 @@ body:has(.tag-archive) .container-md > .row > [class*="col-"] {
   padding: 0.85rem;
   border: 1px solid color-mix(in srgb, var(--tag-accent) 28%, #e7e1d8);
   border-top: 4px solid var(--tag-accent);
+  border: 1px solid #e7e1d8;
   border-radius: 1rem;
   background: #fff;
   box-shadow: 0 10px 25px rgba(48, 42, 35, 0.06);
@@ -158,6 +159,7 @@ body:has(.tag-archive) .container-md > .row > [class*="col-"] {
   border: 1px solid #e7e1d8;
   border-radius: 1rem;
   background: #fff;
+  box-shadow: 0 10px 25px rgba(48, 42, 35, 0.06);
   text-align: center;
 }
 @media (max-width: 700px) {
