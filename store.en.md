@@ -2,6 +2,8 @@
 layout: page
 title: Store
 subtitle: Special series with multimedia — buy once, keep forever
+css:
+  - "/assets/css/store.css"
 cover-img: "/assets/img/store-cover.jpg"
 permalink: /store/
 lang: en

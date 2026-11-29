@@ -2,6 +2,8 @@
 layout: page
 title: Cửa hàng
 subtitle: Những series đặc biệt kèm multimedia — mua một lần, đọc mãi mãi
+css:
+  - "/assets/css/store.css"
 cover-img: "/assets/img/store-cover.jpg"
 permalink: /store/
 ---
