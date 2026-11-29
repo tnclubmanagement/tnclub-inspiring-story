@@ -49,6 +49,20 @@
         </ul>
       </div>
     </details>
+    <details class="map-settings" id="map-settings">
+      <summary aria-label="{{ s.map.settings_aria }}"><svg class="licon" aria-hidden="true"><use href="#l-settings"/></svg></summary>
+      <div class="map-settings-panel" role="menu">
+        <fieldset class="map-settings-group">
+          <legend>{{ s.map.pref_voice }}</legend>
+          <label><input type="radio" name="map-voice" value="clip" id="set-voice-clip"> {{ s.map.voice_clip }}</label>
+          <label><input type="radio" name="map-voice" value="tts" id="set-voice-tts"> {{ s.map.voice_tts }}</label>
+        </fieldset>
+        <label class="map-settings-row"><input type="checkbox" id="set-music"> {{ s.map.pref_music }}</label>
+        <label class="map-settings-row"><input type="checkbox" id="set-weather"> {{ s.map.pref_weather }}</label>
+        <label class="map-settings-row"><input type="checkbox" id="set-anim"> {{ s.map.pref_anim }}</label>
+        <label class="map-settings-row"><input type="checkbox" id="set-autocenter"> {{ s.map.pref_autocenter }}</label>
+      </div>
+    </details>
   </div>
   <div class="map-filter-chips" id="map-filter-chips"></div>
   <div class="athlete-map" id="athlete-map">
@@ -122,7 +136,7 @@
   </div>
 </section>
 
-<script src="{{ '/assets/js/map-pins.js?v=tour-8' | relative_url }}"></script>
+<script src="{{ '/assets/js/map-pins.js?v=tour-10' | relative_url }}"></script>
 {%- capture map_pins_path -%}{% if site.active_lang != site.default_lang %}/{{ site.active_lang }}{% endif %}/map-pins.bin?v={{ site.map_pins_digest }}{%- endcapture -%}
 {%- capture map_config -%}
 {
@@ -144,8 +158,8 @@
 window.__athleteMapConfig = JSON.parse(document.getElementById('athlete-map-data').getAttribute('data-config'));
 window.__mapStrings = JSON.parse(document.getElementById('athlete-map-data').getAttribute('data-strings'));
 </script>
-<script src="{{ '/assets/js/site-storage.js?v=tour-8' | relative_url }}"></script>
-<script src="{{ '/assets/js/map-geo.js?v=tour-8' | relative_url }}"></script>
-<script src="{{ '/assets/js/map-weather.js?v=tour-8' | relative_url }}"></script>
-<script src="{{ '/assets/js/map-tour.js?v=tour-8' | relative_url }}"></script>
-<script src="{{ '/assets/js/site-map.js?v=tour-8' | relative_url }}"></script>
+<script src="{{ '/assets/js/site-storage.js?v=tour-10' | relative_url }}"></script>
+<script src="{{ '/assets/js/map-geo.js?v=tour-10' | relative_url }}"></script>
+<script src="{{ '/assets/js/map-weather.js?v=tour-10' | relative_url }}"></script>
+<script src="{{ '/assets/js/map-tour.js?v=tour-10' | relative_url }}"></script>
+<script src="{{ '/assets/js/site-map.js?v=tour-10' | relative_url }}"></script>

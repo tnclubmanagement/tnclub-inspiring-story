@@ -33,7 +33,9 @@
     // chạy chồng nhau: chuỗi cũ gọi speak() đè lên clip của chuỗi mới.
     var tour = { on: false, paused: false, muted: false, stopNow: false, skip: false, endSpeech: null, gen: 0 };
     var musicBtn = tourBar.querySelector('[data-act="music"]');
-    tour.musicOn = ctx.store.get('map-music', 'on') !== 'off';
+    // Nhạc nền mặc định TẮT (user bật trong settings hoặc nút nhạc trên
+    // tour bar); SiteStorage key 'map-music' dùng chung với panel.
+    tour.musicOn = ctx.store.get('map-music', 'off') === 'on';
     if (musicBtn) musicBtn.setAttribute('aria-checked', tour.musicOn ? 'true' : 'false');
 
     // Nhạc nền tour: 1 <audio> dùng chung, mỗi lần phát chọn ngẫu nhiên
@@ -56,7 +58,22 @@
       tourMusic.pause();
       tourMusic.currentTime = 0;
     }
-    var reducedMotion = !!ctx.reducedMotion;
+    // Hiệu ứng chuyển động: tôn trọng prefers-reduced-motion của OS và
+    // cả setting 'map-anim' trong panel — đọc động mỗi lần dùng để user
+    // tắt/bật áp ngay giữa tour.
+    function animOff() {
+      return ctx.reducedMotion || (ctx.store && ctx.store.get('map-anim', 'on') === 'off');
+    }
+    // Pref giọng đọc (panel settings): 'clip' = ưu tiên file mp3 làm sẵn
+    // (mặc định), 'tts' = luôn dùng giọng trình duyệt.
+    function preferClip() {
+      return !ctx.store || ctx.store.get('map-voice', 'clip') !== 'tts';
+    }
+    // Auto-center (panel settings, mặc định bật): tắt thì tour chỉ
+    // đọc/mở quickview, bản đồ đứng yên cho user tự ngắm.
+    function autoCenter() {
+      return !ctx.store || ctx.store.get('map-autocenter', 'on') !== 'off';
+    }
     // Locale giọng đọc TTS lấy từ strings.yml mục js.locale theo
     // active_lang — thêm ngôn ngữ mới chỉ cần khai locale tương ứng
     // (vd fr → "fr-FR"), JS không cần đổi.
@@ -351,7 +368,8 @@
       tourTitleEl.textContent = tx('showing').replace('%1', seq.length);
       tourSubEl.textContent = '';
       tourProgEl.textContent = '';
-      if (reducedMotion) map.fitBounds(seqBounds, { padding: [50, 50], animate: false });
+      if (!autoCenter()) { /* giữ nguyên khung nhìn của user */ }
+      else if (animOff()) map.fitBounds(seqBounds, { padding: [50, 50], animate: false });
       else map.flyToBounds(seqBounds, { padding: [50, 50], duration: 1.4, maxZoom: 6 });
       var intro = tx('tour_intro')
         .replace('%1', seriesName).replace('%2', seq.length);
@@ -365,9 +383,10 @@
         renderTourStop(en.d, i + 1, seq.length);
         var ll = en.marker.getLatLng();
         var zoom = Math.max(map.getZoom(), 6);
-        if (reducedMotion) map.setView(ll, zoom, { animate: false });
+        if (!autoCenter()) { /* bản đồ đứng yên */ }
+        else if (animOff()) map.setView(ll, zoom, { animate: false });
         else map.flyTo(ll, zoom, { duration: 1.5 });
-        await tourSleep(reducedMotion ? 400 : 1700);
+        await tourSleep(animOff() ? 400 : 1700);
         if (!alive(gen)) break;
         if (tour.skip) continue;
         openQuickview(en.d);
@@ -376,7 +395,7 @@
           //   tour_voice (mp3 tổng hợp sẵn, giọng tự nhiên nhất)
           //   tour_audio (ghi âm tư liệu lịch sử)
           //   TTS        (bot đọc narrationOf: mốc thời gian + tour_note)
-          var clip = en.d.tourVoice || en.d.tourAudio;
+          var clip = preferClip() ? (en.d.tourVoice || en.d.tourAudio) : null;
           await (clip ? playClip(clip, narrationOf(en.d)) : speak(narrationOf(en.d)));
         } catch (err) {
           // Lỗi ở một điểm dừng không được làm chết cả tour.

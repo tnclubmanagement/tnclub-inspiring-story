@@ -700,6 +700,63 @@
     var playBtn = tourCtl ? tourCtl.playBtn : null;
     function stopTour() { if (tourCtl) tourCtl.stop(); }
 
+    // ===== Cài đặt bản đồ (icon bánh răng cạnh nút "i"): giọng đọc,
+    // nhạc nền mặc định, hiện thời tiết, hiệu ứng chuyển động — lưu qua
+    // SiteStorage, áp ngay không cần reload (trừ voice: áp từ pin kế).
+    (function initMapSettings() {
+      var st = window.SiteStorage;
+      var box = document.getElementById('map-settings');
+      if (!st || !box) return;
+      var mapEl = document.getElementById('athlete-map');
+      var voiceClip = document.getElementById('set-voice-clip');
+      var voiceTts = document.getElementById('set-voice-tts');
+      var musicCb = document.getElementById('set-music');
+      var weatherCb = document.getElementById('set-weather');
+      var animCb = document.getElementById('set-anim');
+      // Giá trị mặc định: ưu tiên mp3, nhạc TẮT, weather/anim BẬT.
+      var voice = st.get('map-voice', 'clip');
+      if (voiceClip && voiceTts) {
+        voiceClip.checked = voice !== 'tts';
+        voiceTts.checked = voice === 'tts';
+        box.addEventListener('change', function (e) {
+          if (e.target.name === 'map-voice') st.set('map-voice', e.target.value);
+        });
+      }
+      if (musicCb) {
+        musicCb.checked = st.get('map-music', 'off') === 'on';
+        musicCb.addEventListener('change', function () {
+          st.set('map-music', musicCb.checked ? 'on' : 'off');
+        });
+      }
+      function applyFlags() {
+        if (!mapEl) return;
+        mapEl.classList.toggle('no-weather', st.get('map-weather', 'on') === 'off');
+        mapEl.classList.toggle('no-anim', st.get('map-anim', 'on') === 'off');
+      }
+      if (weatherCb) {
+        weatherCb.checked = st.get('map-weather', 'on') !== 'off';
+        weatherCb.addEventListener('change', function () {
+          st.set('map-weather', weatherCb.checked ? 'on' : 'off');
+          applyFlags();
+        });
+      }
+      if (animCb) {
+        animCb.checked = st.get('map-anim', 'on') !== 'off';
+        animCb.addEventListener('change', function () {
+          st.set('map-anim', animCb.checked ? 'on' : 'off');
+          applyFlags();
+        });
+      }
+      var centerCb = document.getElementById('set-autocenter');
+      if (centerCb) {
+        centerCb.checked = st.get('map-autocenter', 'on') !== 'off';
+        centerCb.addEventListener('change', function () {
+          st.set('map-autocenter', centerCb.checked ? 'on' : 'off');
+        });
+      }
+      applyFlags();
+    })();
+
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
       if (fullscreenFallback) {
