@@ -46,7 +46,10 @@ mục dưới đây trước khi coi là "xong" (trừ khi người dùng nói r
   kính trong suốt, highlight bóng, khối màu nền mờ phía sau để kính khúc xạ).
 - JS tuỳ biến: `assets/js/custom-animations.js` (hero ảnh ngẫu nhiên + Ken
   Burns 1 lần, fade-in khi cuộn, khối màu nền "settle" khi tải trang — tất cả
-  animation đều chạy 1 lần, không loop).
+  animation đều chạy 1 lần, không loop). Mọi truy cập localStorage đi qua
+  `assets/js/site-storage.js` (`SiteStorage.*`, prefix `inspiring-`,
+  fallback in-memory; điểm seam cho sync tài khoản sau này), KHÔNG gọi
+  localStorage trực tiếp.
 - Theme Beautiful Jekyll dùng 2 class ảnh: `.post-image-normal` (ảnh lớn đầu
   bài) và `.post-image-small` (ảnh nhỏ 100x100 theme tự hiện khi màn hình
   <500px) — ta đã ẩn `.post-image-small` và ép `.post-image-normal` luôn hiện
@@ -78,7 +81,8 @@ mục dưới đây trước khi coi là "xong" (trừ khi người dùng nói r
   `bundle exec ruby scripts/search_index_test.rb` và
   `node --test scripts/search_test.js`. CI lưu cache search giữa các build.
 - Bản đồ (trang `/map/`, port từ `tnclub-yedas`): `_includes/site-map.html`
-  + `assets/{js,css}/{site-map,map-tour,map-weather,map-pins}.*` + plugin
+  + `assets/{js,css}/{site-map,map-tour,map-geo,map-weather,map-pins}.*`
+  + plugin
   `_plugins/map_pins_index.rb` xuất `/map-pins.bin` (XOR+base64, key
   `inspiring-map-pins-v1` phải khớp giữa plugin và `map-pins.js`).
   Pin lấy từ front matter `geo: [lat, lng]` của bài `layout: post`.

@@ -101,6 +101,7 @@ site-css:
 
 # JS tuỳ biến thêm: animation fade-in khi cuộn, hero zoom nhẹ, khối màu nền
 site-js:
+  - "/assets/js/site-storage.js"
   - "/assets/js/custom-animations.js?v=theme-audio-1"
 
 ####################

@@ -5,7 +5,7 @@
   // Thời tiết hiện tại qua Open-Meteo (miễn phí, không cần API key).
   // Cache localStorage TTL 6 giờ theo tọa độ làm tròn để giảm số lần gọi;
   // chỉ áp dụng kết quả mới nhất.
-  var WX_LS = 'inspiring-map-weather-v3';
+  var WX_LS = 'map-weather-v3';
   var WX_TTL = 6 * 60 * 60 * 1000;
   var WX_LABEL = {
     clear: ['wx_clear', 'Trời quang'], partly: ['wx_partly', 'Ít mây'], cloudy: ['wx_cloudy', 'Nhiều mây'],
@@ -57,19 +57,16 @@
   }
 
   function store() {
-    try { return JSON.parse(localStorage.getItem(WX_LS)) || {}; }
-    catch (e) { return {}; }
+    return SiteStorage.getJSON(WX_LS, {});
   }
   function cacheGet(key) {
     var entry = store()[key];
     return entry && (Date.now() - entry.t < WX_TTL) ? entry.v : null;
   }
   function cacheSet(key, value) {
-    try {
-      var s = store();
-      s[key] = { t: Date.now(), v: value };
-      localStorage.setItem(WX_LS, JSON.stringify(s));
-    } catch (e) {}
+    var s = store();
+    s[key] = { t: Date.now(), v: value };
+    SiteStorage.setJSON(WX_LS, s);
   }
 
   var inflight = {};

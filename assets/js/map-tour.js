@@ -3,7 +3,9 @@
 // bằng Web Speech API (TTS) hoặc ghi âm thật (front matter tour_audio),
 // có nhạc nền, nút pause/mute/skip/stop và phím tắt (Space/K/→/Esc +
 // phím multimedia qua Media Session).
-// Dùng: MapTour.init({ map, entries, openQuickview, tx, licon, seriesName })
+// Dùng: MapTour.init({ map, entries, openQuickview, tx, licon, seriesName,
+//        cfg, speech, reducedMotion, store }) — không đọc global tự
+//        lấy ngoài browser API (document/navigator/L).
 // → { start, stop, isOn, playBtn }
 (function (root) {
   function init(ctx) {
@@ -23,10 +25,11 @@
     var tourProgEl = tourBar.querySelector('.map-tour-progress');
     var pauseBtn = tourBar.querySelector('[data-act="pause"]');
     var muteBtn = tourBar.querySelector('[data-act="mute"]');
-    var synth = window.speechSynthesis || null;
+    var cfg = ctx.cfg || {};
+    var synth = ctx.speech || null;
     var tour = { on: false, paused: false, muted: false, stopNow: false, skip: false, endSpeech: null };
     var musicBtn = tourBar.querySelector('[data-act="music"]');
-    tour.musicOn = localStorage.getItem('inspiring-map-music') !== 'off';
+    tour.musicOn = ctx.store.get('map-music', 'on') !== 'off';
     if (musicBtn) musicBtn.setAttribute('aria-checked', tour.musicOn ? 'true' : 'false');
 
     // Nhạc nền tour: 1 <audio> dùng chung, mỗi lần phát chọn ngẫu nhiên
@@ -35,7 +38,7 @@
     // mute/pause của tour tác động luôn cả nhạc.
     var tourMusic = null;
     function musicStart() {
-      var list = (window.__athleteMapConfig || {}).music || [];
+      var list = cfg.music || [];
       if (!list.length || !tour.musicOn) return;
       if (!tourMusic) tourMusic = new Audio();
       tourMusic.src = list[Math.floor(Math.random() * list.length)];
@@ -49,8 +52,11 @@
       tourMusic.pause();
       tourMusic.currentTime = 0;
     }
-    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var isEn = (window.__athleteMapConfig || {}).lang !== (window.__athleteMapConfig || {}).defaultLang;
+    var reducedMotion = !!ctx.reducedMotion;
+    // Locale giọng đọc TTS lấy từ strings.yml mục js.locale theo
+    // active_lang — thêm ngôn ngữ mới chỉ cần khai locale tương ứng
+    // (vd fr → "fr-FR"), JS không cần đổi.
+    var speakLocale = cfg.locale || 'vi-VN';
 
     // Chờ ms — dừng ngay khi stop, đóng băng khi pause.
     function tourSleep(ms) {
@@ -78,7 +84,7 @@
           return;
         }
         var u = new SpeechSynthesisUtterance(text);
-        u.lang = isEn ? 'en-US' : 'vi-VN';
+        u.lang = speakLocale;
         var prefix = u.lang.slice(0, 2);
         var voice = synth.getVoices().filter(function (v) {
           return v.lang && v.lang.slice(0, 2) === prefix;
@@ -173,10 +179,10 @@
       if (!d.eventYear) return '';
       var dm = String(d.historyDate || '').split('-');
       if (dm.length === 2) {
-        return tx('tour_date', 'Ngày %1 tháng %2 năm %3')
+        return tx('tour_date')
           .replace('%1', String(+dm[1])).replace('%2', String(+dm[0])).replace('%3', d.eventYear);
       }
-      return tx('tour_year', 'Năm %1').replace('%1', d.eventYear);
+      return tx('tour_year').replace('%1', d.eventYear);
     }
 
     // Lời thuyết minh: mốc thời gian + tour_note (văn riêng do tác giả
@@ -261,7 +267,7 @@
       if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
       tourBar.hidden = false;
       playBtn.innerHTML = licon('l-square');
-      playBtn.title = tx('stop_tour', 'Dừng phát');
+      playBtn.title = tx('stop_tour');
       playBtn.setAttribute('aria-label', playBtn.title);
       playBtn.setAttribute('aria-pressed', 'true');
       musicStart();
@@ -280,7 +286,7 @@
       musicStop();
       tourBar.hidden = true;
       playBtn.innerHTML = licon('l-play');
-      playBtn.title = tx('play_tour', 'Phát chuyên đề');
+      playBtn.title = tx('play_tour');
       playBtn.setAttribute('aria-label', playBtn.title);
       playBtn.setAttribute('aria-pressed', 'false');
     }
@@ -291,12 +297,12 @@
       var seqBounds = L.latLngBounds(seq.map(function (en) { return en.marker.getLatLng(); }));
       var seriesName = ctx.seriesName();
       tourYearEl.textContent = seriesName;
-      tourTitleEl.textContent = tx('showing', 'Đang hiện %1 điểm').replace('%1', seq.length);
+      tourTitleEl.textContent = tx('showing').replace('%1', seq.length);
       tourSubEl.textContent = '';
       tourProgEl.textContent = '';
       if (reducedMotion) map.fitBounds(seqBounds, { padding: [50, 50], animate: false });
       else map.flyToBounds(seqBounds, { padding: [50, 50], duration: 1.4, maxZoom: 6 });
-      var intro = tx('tour_intro', 'Chuyên đề %1. Hành trình qua %2 điểm đến theo mốc thời gian tăng dần.')
+      var intro = tx('tour_intro')
         .replace('%1', seriesName).replace('%2', seq.length);
       speak(intro).then(function () {
         if (tour.stopNow) return;
@@ -354,7 +360,7 @@
           else try { tourMusic.play().catch(function () {}); } catch (e) {}
         }
         btn.innerHTML = licon(tour.paused ? 'l-play' : 'l-pause');
-        btn.title = tx(tour.paused ? 'resume_tour' : 'pause_tour', tour.paused ? 'Tiếp tục' : 'Tạm dừng');
+        btn.title = tx(tour.paused ? 'resume_tour' : 'pause_tour');
         btn.setAttribute('aria-label', btn.title);
       }
       else if (act === 'mute') {
@@ -366,11 +372,11 @@
           if (tour.endSpeech) tour.endSpeech();
         }
         btn.innerHTML = licon(tour.muted ? 'l-volume-x' : 'l-volume-2');
-        btn.title = tx(tour.muted ? 'unmute_tour' : 'mute_tour', tour.muted ? 'Bật tiếng' : 'Tắt tiếng');
+        btn.title = tx(tour.muted ? 'unmute_tour' : 'mute_tour');
         btn.setAttribute('aria-label', btn.title);
       } else if (act === 'music') {
         tour.musicOn = !tour.musicOn;
-        try { localStorage.setItem('inspiring-map-music', tour.musicOn ? 'on' : 'off'); } catch (e) {}
+        ctx.store.set('map-music', tour.musicOn ? 'on' : 'off');
         btn.setAttribute('aria-checked', tour.musicOn ? 'true' : 'false');
         if (tourMusic) {
           if (tour.musicOn && !tour.paused) try { tourMusic.play().catch(function () {}); } catch (e) {}

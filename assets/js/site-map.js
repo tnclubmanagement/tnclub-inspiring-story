@@ -46,7 +46,9 @@
     // Chuỗi UI theo ngôn ngữ — đổ từ _data/strings.yml qua window.__mapStrings
     // trong site-map.html. Fallback giữ nguyên tiếng Việt gốc.
     var S = window.__mapStrings || {};
-    function tx(k, d) { return S[k] || d; }
+    // Thiếu key trong strings.yml → hiện luôn tên key, dễ phát hiện
+    // thiếu dịch khi thêm ngôn ngữ mới (không fallback tiếng Việt).
+    function tx(k) { return S[k] || k; }
     // Icon Lucide qua sprite <symbol> trong _includes/lucide-map.html
     function licon(id) { return '<svg class="licon" aria-hidden="true"><use href="#' + id + '"/></svg>'; }
 
@@ -109,15 +111,15 @@
       close();
       detail.hidden = false;
       detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      detail.innerHTML = '<p class="athlete-detail-loading">' + tx('loading_profile', 'Đang tải hồ sơ…') + '</p>';
+      detail.innerHTML = '<p class="athlete-detail-loading">' + tx('loading_profile') + '</p>';
       fetchDoc(url).then(function (doc) {
         var body = doc.querySelector('.post-body');
-        detail.innerHTML = '<button class="athlete-detail-close" type="button" aria-label="' + tx('close_profile', 'Đóng hồ sơ') + '">' + CLOSE_ICON + '</button>' +
+        detail.innerHTML = '<button class="athlete-detail-close" type="button" aria-label="' + tx('close_profile') + '">' + CLOSE_ICON + '</button>' +
           (body ? '<div class="blog-post post-body">' + body.innerHTML + '</div>'
-                : '<p>' + tx('no_content', 'Không đọc được nội dung bài viết.') + '</p>');
+                : '<p>' + tx('no_content') + '</p>');
       }).catch(function () {
-        detail.innerHTML = '<button class="athlete-detail-close" type="button" aria-label="' + tx('close_profile', 'Đóng hồ sơ') + '">' + CLOSE_ICON + '</button>' +
-          '<p class="athlete-detail-loading"><a href="' + url + '">' + tx('load_failed', 'Không tải được bài viết — mở trang riêng.') + '</a></p>';
+        detail.innerHTML = '<button class="athlete-detail-close" type="button" aria-label="' + tx('close_profile') + '">' + CLOSE_ICON + '</button>' +
+          '<p class="athlete-detail-loading"><a href="' + url + '">' + tx('load_failed') + '</a></p>';
       });
     }
 
@@ -126,7 +128,7 @@
       close();
       modal.hidden = false;
       document.body.style.overflow = 'hidden';
-      mediaContent.innerHTML = '<p class="athlete-detail-loading">' + tx('loading', 'Đang tải…') + '</p>';
+      mediaContent.innerHTML = '<p class="athlete-detail-loading">' + tx('loading') + '</p>';
       fetchDoc(url).then(function (doc) {
         var body = doc.querySelector('.post-body'), inner = '';
         if (body) {
@@ -149,10 +151,10 @@
           }
         }
         mediaContent.innerHTML = inner ||
-          '<p class="athlete-detail-loading">' + name + ' ' + tx('no_media', 'chưa có') + ' ' +
-          (kind === 'gallery' ? tx('media_gallery', 'ảnh minh họa') : tx('media_video', 'video')) + '.</p>';
+          '<p class="athlete-detail-loading">' + name + ' ' + tx('no_media') + ' ' +
+          (kind === 'gallery' ? tx('media_gallery') : tx('media_video')) + '.</p>';
       }).catch(function () {
-        mediaContent.innerHTML = '<p class="athlete-detail-loading">' + tx('load_failed_media', 'Không tải được nội dung.') + '</p>';
+        mediaContent.innerHTML = '<p class="athlete-detail-loading">' + tx('load_failed_media') + '</p>';
       });
     }
 
@@ -176,76 +178,16 @@
     map.on('zoomstart', close);
     qv.querySelector('.athlete-qv-close').addEventListener('click', close);
 
-    var CONTINENT_LABEL = { asia: tx('continent_asia', 'Châu Á'), europe: tx('continent_europe', 'Châu Âu'), americas: tx('continent_americas', 'Châu Mỹ'), africa: tx('continent_africa', 'Châu Phi'), oceania: tx('continent_oceania', 'Châu Đại Dương'), mideast: tx('continent_mideast', 'Trung Đông') };
-    var COUNTRY_CONTINENT = {
-      Vietnam: 'asia', China: 'asia', Japan: 'asia', Taiwan: 'asia',
-      Thailand: 'asia', Korea: 'asia', Indonesia: 'asia', Malaysia: 'asia',
-      Philippines: 'asia', Laos: 'asia', Cambodia: 'asia', India: 'asia',
-      Pakistan: 'asia', Nepal: 'asia', Bangladesh: 'asia', Bhutan: 'asia',
-      'Sri Lanka': 'asia', Maldives: 'asia', Afghanistan: 'asia',
-      'United Arab Emirates': 'mideast', 'Saudi Arabia': 'mideast', Israel: 'mideast',
-      Jordan: 'mideast', Turkey: 'mideast', Qatar: 'mideast', Oman: 'mideast', Iran: 'mideast',
-      Bahrain: 'mideast', Kuwait: 'mideast', Lebanon: 'mideast', Iraq: 'mideast', Cyprus: 'mideast',
-      Georgia: 'mideast', Armenia: 'mideast', Azerbaijan: 'mideast', Syria: 'mideast', Yemen: 'mideast',
-      France: 'europe', Italy: 'europe', Spain: 'europe', 'United Kingdom': 'europe',
-      Germany: 'europe', Netherlands: 'europe', Switzerland: 'europe', Greece: 'europe',
-      Poland: 'europe', Czechia: 'europe', Hungary: 'europe', Croatia: 'europe',
-      Romania: 'europe', Bulgaria: 'europe', Ukraine: 'europe', Serbia: 'europe',
-      Russia: 'europe',
-      Denmark: 'europe', Norway: 'europe', Sweden: 'europe', Finland: 'europe',
-      Iceland: 'europe',
-      'United States': 'americas', Canada: 'americas', Brazil: 'americas',
-      Argentina: 'americas', Peru: 'americas', Chile: 'americas', Colombia: 'americas',
-      Australia: 'oceania', 'New Zealand': 'oceania',
-      Morocco: 'africa', Egypt: 'africa', Tunisia: 'africa', Algeria: 'africa',
-      Ethiopia: 'africa', Kenya: 'africa', Tanzania: 'africa', Uganda: 'africa',
-      Rwanda: 'africa', Senegal: 'africa', Ghana: 'africa', Nigeria: 'africa',
-      Namibia: 'africa', Zimbabwe: 'africa', 'South Africa': 'africa', Mauritius: 'africa',
-      Libya: 'africa', Sudan: 'africa',
-      Madagascar: 'africa', Botswana: 'africa', Zambia: 'africa', Malawi: 'africa',
-      Mozambique: 'africa', Angola: 'africa', Lesotho: 'africa', Eswatini: 'africa',
-      Seychelles: 'africa', 'Cape Verde': 'africa',
-      Mauritania: 'africa', Mali: 'africa', 'Ivory Coast': 'africa', 'Burkina Faso': 'africa',
-      Guinea: 'africa', Togo: 'africa', Benin: 'africa', Niger: 'africa',
-      'Sierra Leone': 'africa', Liberia: 'africa'
-    };
-    var COUNTRY_LABEL = { Vietnam: tx('country_vietnam', 'Việt Nam'), 'United Arab Emirates': 'UAE' };
+    // Bảng tra quốc gia → châu lục / mã ISO là dữ liệu tĩnh — tách sang
+    // assets/js/map-geo.js (window.MapGeo) để khỏi nằm lẫn logic bản đồ.
+    var COUNTRY_CONTINENT = window.MapGeo.COUNTRY_CONTINENT;
+    var COUNTRY_CODE = window.MapGeo.COUNTRY_CODE;
+    var CONTINENT_LABEL = { asia: tx('continent_asia'), europe: tx('continent_europe'), americas: tx('continent_americas'), africa: tx('continent_africa'), oceania: tx('continent_oceania'), mideast: tx('continent_mideast') };
+    var COUNTRY_LABEL = { Vietnam: tx('country_vietnam'), 'United Arab Emirates': 'UAE' };
     function normalizeCountry(country) {
       var value = (country || '').trim();
       return /^(việt nam|viet nam|vietnam)$/i.test(value) ? 'Vietnam' : value;
     }
-    var COUNTRY_CODE = {
-      Vietnam: 'vn', China: 'cn', Japan: 'jp', Taiwan: 'tw',
-      Thailand: 'th', Korea: 'kr', Indonesia: 'id', Malaysia: 'my',
-      Philippines: 'ph', Laos: 'la', Cambodia: 'kh', India: 'in',
-      Pakistan: 'pk', Nepal: 'np', Bangladesh: 'bd', Bhutan: 'bt',
-      'Sri Lanka': 'lk', Maldives: 'mv', Afghanistan: 'af',
-      'United Arab Emirates': 'ae', 'Saudi Arabia': 'sa', Israel: 'il',
-      Jordan: 'jo', Turkey: 'tr', Qatar: 'qa', Oman: 'om', Iran: 'ir',
-      Bahrain: 'bh', Kuwait: 'kw', Lebanon: 'lb', Iraq: 'iq', Cyprus: 'cy',
-      Georgia: 'ge', Armenia: 'am', Azerbaijan: 'az', Syria: 'sy', Yemen: 'ye',
-      France: 'fr', Italy: 'it', Spain: 'es', 'United Kingdom': 'gb',
-      Germany: 'de', Netherlands: 'nl', Switzerland: 'ch', Greece: 'gr',
-      Poland: 'pl', Czechia: 'cz', Hungary: 'hu', Croatia: 'hr',
-      Romania: 'ro', Bulgaria: 'bg', Ukraine: 'ua', Serbia: 'rs',
-      Russia: 'ru',
-      Denmark: 'dk', Norway: 'no', Sweden: 'se', Finland: 'fi',
-      Iceland: 'is',
-      'United States': 'us', Canada: 'ca', Brazil: 'br',
-      Argentina: 'ar', Peru: 'pe', Chile: 'cl', Colombia: 'co',
-      Australia: 'au', 'New Zealand': 'nz',
-      Morocco: 'ma', Egypt: 'eg', Tunisia: 'tn', Algeria: 'dz',
-      Ethiopia: 'et', Kenya: 'ke', Tanzania: 'tz', Uganda: 'ug',
-      Rwanda: 'rw', Senegal: 'sn', Ghana: 'gh', Nigeria: 'ng',
-      Namibia: 'na', Zimbabwe: 'zw', 'South Africa': 'za', Mauritius: 'mu',
-      Libya: 'ly', Sudan: 'sd',
-      Madagascar: 'mg', Botswana: 'bw', Zambia: 'zm', Malawi: 'mw',
-      Mozambique: 'mz', Angola: 'ao', Lesotho: 'ls', Eswatini: 'sz',
-      Seychelles: 'sc', 'Cape Verde': 'cv',
-      Mauritania: 'mr', Mali: 'ml', 'Ivory Coast': 'ci', 'Burkina Faso': 'bf',
-      Guinea: 'gn', Togo: 'tg', Benin: 'bj', Niger: 'ne',
-      'Sierra Leone': 'sl', Liberia: 'lr'
-    };
 
     L.DomEvent.disableClickPropagation(qv);
     L.DomEvent.disableScrollPropagation(qv);
@@ -315,8 +257,8 @@
       var section = qv.querySelector('.athlete-qv-scores');
       var list = section.querySelector('.athlete-qv-score-list');
       list.replaceChildren();
-      var scores = [[tx('score_content', 'Chất lượng bài viết'), d.contentScore, d.contentNote]];
-      if (d.kind === 'place') scores.push([tx('score_destination', 'Độ hấp dẫn điểm đến'), d.destinationScore, d.destinationNote]);
+      var scores = [[tx('score_content'), d.contentScore, d.contentNote]];
+      if (d.kind === 'place') scores.push([tx('score_destination'), d.destinationScore, d.destinationNote]);
       scores.forEach(function (item, index) {
         var score = readScore(item[1]);
         if (score === null && d.kind !== 'place') return;
@@ -351,9 +293,9 @@
         tooltip.className = 'athlete-qv-score-tooltip';
         tooltip.id = 'map-score-tip-' + index;
         tooltip.setAttribute('role', 'tooltip');
-        tooltip.textContent = item[0] + ': ' + (score === null ? tx('not_rated', 'Chưa đánh giá') : score + '/10') +
+        tooltip.textContent = item[0] + ': ' + (score === null ? tx('not_rated') : score + '/10') +
           (score !== null && item[2] ? '. ' + item[2] : '') +
-          (score !== null && d.ratingUpdated ? ' · ' + tx('updated', 'Cập nhật') + ': ' + d.ratingUpdated : '');
+          (score !== null && d.ratingUpdated ? ' · ' + tx('updated') + ': ' + d.ratingUpdated : '');
         row.setAttribute('aria-describedby', tooltip.id);
         function showTooltip() {
           tooltip.hidden = false;
@@ -392,33 +334,33 @@
         var hasScores = readScore(d.contentScore) !== null || (isPlace && readScore(d.destinationScore) !== null);
         var hasLegacyScore = d.score !== '' && d.score != null;
         renderFacts('.athlete-qv-rating', [
-          [tx('f_ranking', 'Xếp hạng'), d.ranking], [tx('f_score', 'Điểm hiện tại'), hasScores ? '' : d.score],
-          [tx('updated', 'Cập nhật'), d.ranking || (!hasScores && hasLegacyScore) ? d.ratingUpdated : '']
+          [tx('f_ranking'), d.ranking], [tx('f_score'), hasScores ? '' : d.score],
+          [tx('updated'), d.ranking || (!hasScores && hasLegacyScore) ? d.ratingUpdated : '']
         ]);
         renderFacts('.athlete-qv-grid', isPlace
-          ? [[tx('f_place', 'Địa điểm'), d.name], [tx('f_country', 'Quốc gia'), COUNTRY_LABEL[d.country] || d.country, COUNTRY_CODE[d.country]], [tx('f_region', 'Vùng'), d.region], [tx('f_area', 'Diện tích'), d.area], [tx('f_population', 'Dân số'), d.population]]
-          : [[tx('f_nationality', 'Quốc tịch'), COUNTRY_LABEL[d.country] || d.country, COUNTRY_CODE[d.country]], [tx('f_event', 'Nội dung'), d.event], [tx('f_best_rank', 'Hạng cao nhất'), d.rank]]);
+          ? [[tx('f_place'), d.name], [tx('f_country'), COUNTRY_LABEL[d.country] || d.country, COUNTRY_CODE[d.country]], [tx('f_region'), d.region], [tx('f_area'), d.area], [tx('f_population'), d.population]]
+          : [[tx('f_nationality'), COUNTRY_LABEL[d.country] || d.country, COUNTRY_CODE[d.country]], [tx('f_event'), d.event], [tx('f_best_rank'), d.rank]]);
         renderFacts('.athlete-qv-facts', isPlace
-          ? [[tx('f_highlights', 'Nên ghé'), d.highlights], [tx('f_best_time', 'Thời điểm nên đi'), d.bestTime]]
-          : [[tx('f_skills', 'Kỹ năng nổi bật'), d.skills], [tx('f_achievement', 'Thành tích'), d.achievement]]);
+          ? [[tx('f_highlights'), d.highlights], [tx('f_best_time'), d.bestTime]]
+          : [[tx('f_skills'), d.skills], [tx('f_achievement'), d.achievement]]);
         var more = qv.querySelector('.athlete-qv-more');
         more.open = false;
         more.hidden = !renderFacts('.athlete-qv-extra', isPlace
-          ? [[tx('f_transport', 'Di chuyển'), d.transport], [tx('f_food', 'Món nên thử'), d.food],
-             [tx('f_economy', 'Kinh tế'), d.economy], [tx('f_festival', 'Lễ hội'), d.festival]]
-          : [[tx('f_hometown', 'Nguyên quán'), d.hometown], [tx('f_born', 'Ngày sinh'), d.born], [tx('f_height', 'Chiều cao'), d.height],
-             [tx('f_hand', 'Tay thuận'), d.hand], [tx('f_debut', 'Ra mắt'), d.debut]]);
+          ? [[tx('f_transport'), d.transport], [tx('f_food'), d.food],
+             [tx('f_economy'), d.economy], [tx('f_festival'), d.festival]]
+          : [[tx('f_hometown'), d.hometown], [tx('f_born'), d.born], [tx('f_height'), d.height],
+             [tx('f_hand'), d.hand], [tx('f_debut'), d.debut]]);
         var directions = qv.querySelector('.athlete-qv-directions');
         directions.hidden = !isPlace;
         if (isPlace) directions.href = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(d.lat + ',' + d.lng);
         var google = qv.querySelector('.athlete-qv-google');
         var googleQuery = [d.name, d.country, isPlace ? '' : d.event].filter(Boolean).join(' ');
         google.href = 'https://www.google.com/search?q=' + encodeURIComponent(googleQuery);
-        google.setAttribute('aria-label', tx('google_aria', 'Tìm %1 trên Google (mở tab mới)').replace('%1', d.name));
+        google.setAttribute('aria-label', tx('google_aria').replace('%1', d.name));
         qv.scrollTop = 0;
         qv.querySelector('.athlete-qv-link').href = d.url;
         qv.querySelector('.athlete-qv-link').textContent = d.kind === 'place'
-          ? tx('view_post', 'Xem bài viết') : tx('view_profile', 'Xem hồ sơ');
+          ? tx('view_post') : tx('view_profile');
         if (weather) {
           if (isPlace) weather.show(d); else weather.clear();
         }
@@ -517,13 +459,9 @@
 
     // Filter mặc định + ghi nhớ lựa chọn của người dùng
     var DEFAULT_FILTER = (window.__athleteMapConfig || {}).defaultFilter || 'all';
-    var LS_KEY = 'inspiring-map-filters';
+    var LS_KEY = 'map-filters';
     function saveFilters() {
-      try {
-        localStorage.setItem(LS_KEY, JSON.stringify({
-          f: activeFilter, series: activeSeries
-        }));
-      } catch (e) {}
+      SiteStorage.setJSON(LS_KEY, { f: activeFilter, series: activeSeries });
     }
     // Hàng chip dưới filter bar: giữ chỗ cho các lựa chọn phụ sau này.
     // Chuyên đề đã hiện ngay trên nhãn dropdown nên không cần chip nữa.
@@ -538,7 +476,7 @@
       if (!seriesLabel) return;
       var sel = activeSeries !== 'all' && seriesDrop
         ? seriesDrop.querySelector('[data-series="' + activeSeries + '"]') : null;
-      seriesLabel.textContent = sel ? sel.textContent.trim() : tx('series', 'Chuyên đề');
+      seriesLabel.textContent = sel ? sel.textContent.trim() : tx('series');
     }
 
     function normalizeText(value) {
@@ -588,7 +526,7 @@
           var pinEl = cmEl.querySelector('.athlete-pin');
           if (pinEl) pinEl.style.animationDelay = Math.min(shown * 20, 1200) + 'ms';
         }
-        cl.marker.setTooltipContent('<strong>' + tx('cluster_tip', '%1 điểm tại đây — bấm để chọn bài').replace('%1', cl.visList.length) + '</strong>');
+        cl.marker.setTooltipContent('<strong>' + tx('cluster_tip').replace('%1', cl.visList.length) + '</strong>');
       });
       if (count) count.textContent = shown;
       if (totalCount) totalCount.textContent = shown;
@@ -638,7 +576,7 @@
       });
       if (name !== 'Chuyên đề' && activeSeries !== 'all' && seriesDrop) {
         activeSeries = 'all';
-        resetDrop(seriesDrop, seriesLabel, tx('series', 'Chuyên đề'), 'series');
+        resetDrop(seriesDrop, seriesLabel, tx('series'), 'series');
       }
       applyFilters(silent);
       saveFilters();
@@ -687,7 +625,7 @@
       var on = document.fullscreenElement === section || fullscreenFallback;
       section.classList.toggle('is-fullscreen', on);
       fsBtn.setAttribute('aria-pressed', String(on));
-      fsBtn.title = on ? tx('exit_fullscreen', 'Thoát toàn màn hình') : tx('fullscreen', 'Fullscreen — Toàn màn hình');
+      fsBtn.title = on ? tx('exit_fullscreen') : tx('fullscreen');
       fsBtn.setAttribute('aria-label', fsBtn.title);
       document.body.style.overflow = on || section.classList.contains('is-max') ? 'hidden' : '';
       map.invalidateSize();
@@ -724,7 +662,7 @@
       updateNavOffset();
       document.body.style.overflow = on || section.classList.contains('is-fullscreen') ? 'hidden' : '';
       expandBtn.textContent = on ? '↙' : '↗';
-      expandBtn.title = on ? tx('collapse', 'Thu gọn bản đồ') : tx('expand', 'Expand — Mở rộng bản đồ');
+      expandBtn.title = on ? tx('collapse') : tx('expand');
       expandBtn.setAttribute('aria-label', expandBtn.title);
       expandBtn.setAttribute('aria-pressed', String(on));
       setTimeout(function () { map.invalidateSize(); }, 60);
@@ -748,7 +686,11 @@
       seriesName: function () {
         var b = seriesDrop && seriesDrop.querySelector('[data-series="' + activeSeries + '"]');
         return b ? b.textContent.trim() : activeSeries;
-      }
+      },
+      cfg: window.__athleteMapConfig || {},
+      speech: window.speechSynthesis || null,
+      reducedMotion: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      store: window.SiteStorage
     }) : null;
     var playBtn = tourCtl ? tourCtl.playBtn : null;
     function stopTour() { if (tourCtl) tourCtl.stop(); }
@@ -770,7 +712,7 @@
 
     // Khôi phục filter lần trước (localStorage), fallback về default
     try {
-      var saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null') || {};
+      var saved = SiteStorage.getJSON(LS_KEY, {});
       var f = ['all', 'Chuyên đề'].indexOf(saved.f) >= 0 ? saved.f : DEFAULT_FILTER;
       if (f === 'Chuyên đề' && !seriesDrop) f = 'all';
       if (saved.series && seriesDrop && seriesDrop.querySelector('[data-series="' + saved.series + '"]')) {

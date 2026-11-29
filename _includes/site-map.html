@@ -131,6 +131,7 @@
   "base": {{ '/' | relative_url | jsonify }},
   "lang": {{ site.active_lang | jsonify }},
   "defaultLang": {{ site.default_lang | jsonify }},
+  "locale": {{ s.js.locale | default: "vi-VN" | jsonify }},
   "music": [
     {{ '/assets/audio/meditation-impromptu-01.mp3' | relative_url | jsonify }},
     {{ '/assets/audio/meditation-impromptu-02.mp3' | relative_url | jsonify }},
@@ -143,6 +144,8 @@
 window.__athleteMapConfig = JSON.parse(document.getElementById('athlete-map-data').getAttribute('data-config'));
 window.__mapStrings = JSON.parse(document.getElementById('athlete-map-data').getAttribute('data-strings'));
 </script>
+<script src="{{ '/assets/js/site-storage.js' | relative_url }}"></script>
+<script src="{{ '/assets/js/map-geo.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/map-weather.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/map-tour.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/site-map.js' | relative_url }}"></script>

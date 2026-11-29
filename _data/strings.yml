@@ -71,6 +71,7 @@ vi:
     credit: "“Meditation Impromptu 01–03” — Kevin MacLeod (incompetech.com), CC BY 4.0"
   js:
     locale: "vi-VN"
+    load_more: "Xem thêm"
     expand_prefix: "Mở "
     collapse_prefix: "Thu gọn "
     open_series: "Mở series ↗"
@@ -263,6 +264,7 @@ en:
     credit: "“Meditation Impromptu 01–03” — Kevin MacLeod (incompetech.com), CC BY 4.0"
   js:
     locale: "en-US"
+    load_more: "Load more"
     expand_prefix: "Expand "
     collapse_prefix: "Collapse "
     open_series: "Open series ↗"
