@@ -27,7 +27,11 @@
     var muteBtn = tourBar.querySelector('[data-act="mute"]');
     var cfg = ctx.cfg || {};
     var synth = ctx.speech || null;
-    var tour = { on: false, paused: false, muted: false, stopNow: false, skip: false, endSpeech: null };
+    // gen = số thứ tự tour: mỗi lần start tăng 1. Chuỗi promise của tour
+    // cũ tự chết khi tour mới bắt đầu — nếu chỉ dùng stopNow thì ▶→⏹→▶
+    // nhanh sẽ "hồi sinh" chuỗi cũ (stopNow bị reset false) và 2 tour
+    // chạy chồng nhau: chuỗi cũ gọi speak() đè lên clip của chuỗi mới.
+    var tour = { on: false, paused: false, muted: false, stopNow: false, skip: false, endSpeech: null, gen: 0 };
     var musicBtn = tourBar.querySelector('[data-act="music"]');
     tour.musicOn = ctx.store.get('map-music', 'on') !== 'off';
     if (musicBtn) musicBtn.setAttribute('aria-checked', tour.musicOn ? 'true' : 'false');
@@ -151,12 +155,13 @@
         a.src = url;
         a.muted = tour.muted;
         var done = false;
+        function wakeTts() { if (synth) { try { synth.resume(); } catch (e) {} } }
         function cleanup() {
           done = true;
           tour.endSpeech = null;
-          a.onended = a.onerror = a.oncanplay = a.onloadeddata = null;
+          a.onended = a.onerror = a.oncanplay = a.onloadeddata = a.ontimeupdate = null;
           a.pause();
-          if (synth) { try { synth.resume(); } catch (e) {} }
+          wakeTts();
         }
         // Clip hỏng/never-load: trả TTS về trạng thái thường rồi để bot
         // đọc tour_note thay — nhưng chỉ sau khi hết deadline tải file.
@@ -172,8 +177,17 @@
         tour.endSpeech = function () {
           if (!done) { cleanup(); resolve(); }
         };
-        a.onended = function () { if (!done) { cleanup(); resolve(); } };
-        a.onerror = fail;
+        a.onended = function () {
+          if (done) return;
+          // Log để chẩn đoán: clip phải đi đến hết (ended) — nếu console
+          // thấy lý do khác thì còn đường cắt sớm nào đó sót lại.
+          if (window.console) console.debug('[map-tour] clip ended at ' + a.currentTime.toFixed(1) + 's');
+          cleanup(); resolve();
+        };
+        a.onerror = function () {
+          if (window.console) console.warn('[map-tour] clip error', url);
+          fail();
+        };
         // Autoplay bị chặn hoặc file tải chậm: retry play() ở mỗi mốc
         // sẵn sàng (event trigger), không dùng vòng lặp.
         function tryPlay() {
@@ -182,6 +196,12 @@
         }
         a.oncanplay = tryPlay;
         a.onloadeddata = tryPlay;
+        // Đánh thức TTS sớm ~0.8s trước khi clip hết: Chrome mất ~1s dựng
+        // lại voice sau resume(), nên resume ngay lúc 'ended' sẽ có khe
+        // im lặng. Nhờ warm-up này bot đọc nối gần như liền mạch.
+        a.ontimeupdate = function () {
+          if (!done && a.duration && a.duration - a.currentTime < 0.8) wakeTts();
+        };
         // Deadline duy nhất (trigger 1 lần, không phải poll): quá 15s mà
         // clip vẫn chưa phát được (file lỗi/autoplay chặn vĩnh viễn) →
         // coi như hỏng, rơi về TTS.
@@ -288,6 +308,7 @@
       tour.stopNow = false;
       tour.skip = false;
       tour.paused = false;
+      tour.gen++;
       if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
       tourBar.hidden = false;
       playBtn.innerHTML = licon('l-square');
@@ -295,7 +316,7 @@
       playBtn.setAttribute('aria-label', playBtn.title);
       playBtn.setAttribute('aria-pressed', 'true');
       musicStart();
-      runTour(seq);
+      runTour(seq, tour.gen);
     }
 
     function stopTour() {
@@ -315,7 +336,13 @@
       playBtn.setAttribute('aria-pressed', 'false');
     }
 
-    function runTour(seq) {
+    // Driver tour: MỘT vòng lặp tuần tự duy nhất — mỗi điểm dừng await
+    // xong lời đọc/clip rồi mới đi tiếp, không còn chuỗi .then lồng nhau
+    // cho promise cũ lẻn vào. alive() kiểm soát vòng đời ở mọi bước:
+    // chết khi user stop HOẶC tour mới đã start (gen lệch — chặn tour cũ
+    // "hồi sinh" khi bấm ▶→⏹→▶ nhanh, nguồn gốc tiếng chồng tiếng).
+    function alive(gen) { return tour.on && !tour.stopNow && tour.gen === gen; }
+    async function runTour(seq, gen) {
       // Lời giới thiệu: thu nhỏ bản đồ về khung trọn chuyên đề rồi đọc
       // intro ("Chuyên đề X — N điểm theo mốc thời gian") trước điểm đầu.
       var seqBounds = L.latLngBounds(seq.map(function (en) { return en.marker.getLatLng(); }));
@@ -328,16 +355,10 @@
       else map.flyToBounds(seqBounds, { padding: [50, 50], duration: 1.4, maxZoom: 6 });
       var intro = tx('tour_intro')
         .replace('%1', seriesName).replace('%2', seq.length);
-      speak(intro).then(function () {
-        if (tour.stopNow) return;
-        next();
-      }).catch(function (err) {
-        if (window.console && console.error) console.error('[map-tour]', err);
-      });
+      try { await speak(intro); }
+      catch (err) { if (window.console) console.error('[map-tour]', err); }
 
-      var i = 0;
-      function next() {
-        if (tour.stopNow || i >= seq.length) { stopTour(); return; }
+      for (var i = 0; i < seq.length && alive(gen); i++) {
         tour.skip = false;
         var en = seq[i];
         revealStopMarker(en);
@@ -346,29 +367,24 @@
         var zoom = Math.max(map.getZoom(), 6);
         if (reducedMotion) map.setView(ll, zoom, { animate: false });
         else map.flyTo(ll, zoom, { duration: 1.5 });
-        tourSleep(reducedMotion ? 400 : 1700).then(function () {
-          if (tour.stopNow) return;
-          if (tour.skip) { i++; next(); return; }
-          openQuickview(en.d);
+        await tourSleep(reducedMotion ? 400 : 1700);
+        if (!alive(gen)) break;
+        if (tour.skip) continue;
+        openQuickview(en.d);
+        try {
           // Nguồn lời đọc, theo thứ tự ưu tiên:
           //   tour_voice (mp3 tổng hợp sẵn, giọng tự nhiên nhất)
           //   tour_audio (ghi âm tư liệu lịch sử)
           //   TTS        (bot đọc narrationOf: mốc thời gian + tour_note)
           var clip = en.d.tourVoice || en.d.tourAudio;
-          var say = clip ? playClip(clip, narrationOf(en.d)) : speak(narrationOf(en.d));
-          return say.then(function () { return tourSleep(1000); });
-        }).then(function () {
-          if (tour.stopNow) return;
-          i++;
-          next();
-        }).catch(function (err) {
-          // Lỗi ở một điểm dừng không được làm chết cả tour — log ra
-          // console để chẩn đoán rồi đi tiếp.
-          if (window.console && console.error) console.error('[map-tour]', err);
-          if (!tour.stopNow) { i++; next(); }
-        });
+          await (clip ? playClip(clip, narrationOf(en.d)) : speak(narrationOf(en.d)));
+        } catch (err) {
+          // Lỗi ở một điểm dừng không được làm chết cả tour.
+          if (window.console) console.error('[map-tour]', err);
+        }
+        await tourSleep(1000);
       }
-      next();
+      if (tour.gen === gen) stopTour();
     }
 
     playBtn.addEventListener('click', function () {

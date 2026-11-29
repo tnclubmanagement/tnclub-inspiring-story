@@ -122,7 +122,7 @@
   </div>
 </section>
 
-<script src="{{ '/assets/js/map-pins.js?v=tour-5' | relative_url }}"></script>
+<script src="{{ '/assets/js/map-pins.js?v=tour-8' | relative_url }}"></script>
 {%- capture map_pins_path -%}{% if site.active_lang != site.default_lang %}/{{ site.active_lang }}{% endif %}/map-pins.bin?v={{ site.map_pins_digest }}{%- endcapture -%}
 {%- capture map_config -%}
 {
@@ -144,8 +144,8 @@
 window.__athleteMapConfig = JSON.parse(document.getElementById('athlete-map-data').getAttribute('data-config'));
 window.__mapStrings = JSON.parse(document.getElementById('athlete-map-data').getAttribute('data-strings'));
 </script>
-<script src="{{ '/assets/js/site-storage.js?v=tour-5' | relative_url }}"></script>
-<script src="{{ '/assets/js/map-geo.js?v=tour-5' | relative_url }}"></script>
-<script src="{{ '/assets/js/map-weather.js?v=tour-5' | relative_url }}"></script>
-<script src="{{ '/assets/js/map-tour.js?v=tour-5' | relative_url }}"></script>
-<script src="{{ '/assets/js/site-map.js?v=tour-5' | relative_url }}"></script>
+<script src="{{ '/assets/js/site-storage.js?v=tour-8' | relative_url }}"></script>
+<script src="{{ '/assets/js/map-geo.js?v=tour-8' | relative_url }}"></script>
+<script src="{{ '/assets/js/map-weather.js?v=tour-8' | relative_url }}"></script>
+<script src="{{ '/assets/js/map-tour.js?v=tour-8' | relative_url }}"></script>
+<script src="{{ '/assets/js/site-map.js?v=tour-8' | relative_url }}"></script>
