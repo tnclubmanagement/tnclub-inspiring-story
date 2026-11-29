@@ -349,47 +349,68 @@
         var a = tourAudio;
         var index = -1, done = false;
         var archivePlayed = new Set();
-        var clip = null, clipTimer = null;
+        var clip = null, clipTimer = null, resumeAt = 0, restoring = false, playback = 0, narrationAt = 0;
         function clearArchive() {
           clearTimeout(clipTimer);
-          if (clip) {
-            clip.onended = clip.onerror = clip.onplaying = null;
-            clip.pause();
-            clip = null;
-          }
-          tourAudio = a;
+          clip = null;
+          a.onended = a.onerror = a.onplaying = a.onloadedmetadata = a.ontimeupdate = null;
+          a.pause();
           a.muted = tour.muted;
+        }
+        function loadNarration(time) {
+          var currentPlayback = ++playback;
+          restoring = time > 0;
+          narrationAt = time;
+          a.onended = function () { finish(true); };
+          a.onerror = function () { finish(false); };
+          a.ontimeupdate = update;
+          a.onplaying = function () { clearTimeout(loadTimer); };
+          a.onloadedmetadata = function () {
+            if (done || !alive(gen) || currentPlayback !== playback) return;
+            a.onloadedmetadata = null;
+            a.currentTime = narrationAt;
+            restoring = false;
+            update();
+          };
+          a.src = cfg.recordedTour.audio;
+          a.muted = tour.muted;
+          if (a.readyState >= 1) a.onloadedmetadata();
+          else if (!restoring) update();
+          clearTimeout(loadTimer);
+          loadTimer = setTimeout(function () { if (!tour.paused) finish(false); }, 15000);
+          if (!tour.paused) {
+            try {
+              a.play().catch(function () {
+                if (!done && alive(gen) && currentPlayback === playback) finish(false);
+              });
+            } catch (err) { finish(false); }
+          }
         }
         function resumeNarration() {
           if (done || !alive(gen)) return;
           clearArchive();
-          update();
-          if (!tour.paused) {
-            try { a.play().catch(function () { if (!done) finish(false); }); }
-            catch (err) { finish(false); }
-          }
+          loadNarration(resumeAt);
         }
         function insertArchive(item) {
           archivePlayed.add(index);
-          a.pause();
-          a.currentTime = item.cue.type === 'archive' ? item.cue.start : cues[index + 1].cue.start;
-          clip = new Audio();
+          clearTimeout(loadTimer);
+          clearArchive();
+          resumeAt = item.cue.type === 'archive' ? item.cue.start : cues[index + 1].cue.start;
+          clip = {};
           var currentClip = clip;
-          tourAudio = clip;
-          clip.src = item.entry.d.tourAudio;
-          clip.muted = tour.muted;
+          playback++;
+          a.src = item.entry.d.tourAudio;
+          a.muted = tour.muted;
           function completed() {
             if (!done && clip === currentClip && alive(gen)) resumeNarration();
           }
-          clip.onended = clip.onerror = completed;
+          a.onended = a.onerror = completed;
           clipTimer = setTimeout(completed, 15000);
-          clip.onplaying = function () { clearTimeout(clipTimer); };
-          try { clip.play().catch(completed); }
+          a.onplaying = function () { clearTimeout(clipTimer); };
+          try { a.play().catch(completed); }
           catch (err) { completed(); }
         }
         recordedActive = true;
-        a.src = cfg.recordedTour.audio;
-        a.muted = tour.muted;
         function finish(ok) {
           if (done) return;
           done = true;
@@ -403,7 +424,7 @@
           resolve(ok);
         }
         function update() {
-          if (done || clip) return;
+          if (done || clip || restoring) return;
           if (!alive(gen)) { finish(true); return; }
           var next = 0;
           for (var j = 1; j < cues.length && cues[j].cue.start <= a.currentTime; j++) next = j;
@@ -440,23 +461,20 @@
           if (index + 1 >= cues.length) { finish(true); return; }
           var wasArchive = !!clip;
           archivePlayed.add(index);
-          clearArchive();
-          a.currentTime = cues[index + 1].cue.start;
-          update();
-          if (wasArchive && !tour.paused) {
-            try { a.play().catch(function () { if (!done) finish(false); }); }
-            catch (err) { finish(false); }
+          var time = cues[index + 1].cue.start;
+          if (wasArchive) {
+            clearArchive();
+            loadNarration(time);
+          } else if (restoring) {
+            narrationAt = time;
+          } else {
+            a.currentTime = time;
+            update();
           }
         };
         tour.endSpeech = function () { finish(true); };
-        a.ontimeupdate = update;
-        a.onended = function () { finish(true); };
-        a.onerror = function () { finish(false); };
-        var loadTimer = setTimeout(function () { if (!tour.paused) finish(false); }, 15000);
-        a.onplaying = function () { clearTimeout(loadTimer); };
-        update();
-        try { a.play().catch(function () { finish(false); }); }
-        catch (err) { finish(false); }
+        var loadTimer = null;
+        loadNarration(0);
       });
     }
 

@@ -44,8 +44,17 @@ function setup(overrides = {}) {
   const audio = [];
   const opened = [];
   class Audio {
-    constructor() { this.paused = true; this.currentTime = 0; audio.push(this); }
-    play() { this.paused = false; if (this.onplaying) this.onplaying(); return Promise.resolve(); }
+    constructor() { this.paused = true; this.currentTime = 0; this.readyState = 1; audio.push(this); }
+    set src(value) { this._src = value; this.currentTime = 0; }
+    get src() { return this._src; }
+    play() {
+      if (overrides.blockNewAudio && audio.indexOf(this) > 0) {
+        return Promise.reject(Object.assign(new Error('User gesture required'), { name: 'NotAllowedError' }));
+      }
+      this.paused = false;
+      if (this.onplaying) this.onplaying();
+      return Promise.resolve();
+    }
     pause() { this.paused = true; }
   }
   const sandbox = {
@@ -197,11 +206,33 @@ function withArchive(h, cueIndex = 1) {
   return h;
 }
 
+test('mobile policy allowing only the original audio element still plays both archives', async () => {
+  const h = withArchive(withArchive(setup({ blockNewAudio: true })), 2);
+  h.controller.start();
+  const player = h.audio[0];
+  player.currentTime = 6; player.ontimeupdate();
+  player.currentTime = 15.2; player.ontimeupdate();
+  await Promise.resolve();
+  assert.equal(player.src, '/blog/posts/archive-1.mp3');
+  assert.equal(player.paused, false);
+  player.onended();
+  assert.equal(player.src, h.config.recordedTour.audio);
+  assert.equal(player.currentTime, 15);
+  player.currentTime = 25.1; player.ontimeupdate();
+  await Promise.resolve();
+  assert.equal(player.src, '/blog/posts/archive-2.mp3');
+  player.onended();
+  assert.equal(player.src, h.config.recordedTour.audio);
+  assert.equal(player.currentTime, 25);
+  assert.equal(h.audio.length, 1);
+  h.controller.stop();
+});
+
 function advanceToArchive(h) {
   const a = h.audio[0];
   a.currentTime = 6; a.ontimeupdate();
   a.currentTime = 15.2; a.ontimeupdate();
-  return h.audio[1];
+  return h.audio[0];
 }
 
 test('inserts archival audio after narration, holds the pin, then resumes at the boundary', () => {
@@ -209,16 +240,19 @@ test('inserts archival audio after narration, holds the pin, then resumes at the
   h.controller.start();
   const clip = advanceToArchive(h);
   const a = h.audio[0];
-  assert.equal(h.audio.length, 2);
+  assert.equal(h.audio.length, 1);
+  assert.equal(clip, a);
   assert.equal(clip.src, '/blog/posts/archive-1.mp3');
-  assert.equal(a.paused, true);
-  assert.equal(a.currentTime, 15);
+  assert.equal(a.paused, false);
+  assert.equal(a.currentTime, 0);
   assert.deepEqual(h.opened, ['/post/one/']);
   clip.onended();
   assert.equal(a.paused, false);
+  assert.equal(a.src, h.config.recordedTour.audio);
+  assert.equal(a.currentTime, 15);
   assert.deepEqual(h.opened, ['/post/one/', '/post/two/']);
   a.ontimeupdate();
-  assert.equal(h.audio.length, 2);
+  assert.equal(h.audio.length, 1);
   h.controller.stop();
 });
 
@@ -228,10 +262,10 @@ test('both configured stops insert their own archive once', () => {
   advanceToArchive(h).onended();
   const a = h.audio[0];
   a.currentTime = 25.1; a.ontimeupdate();
-  assert.equal(h.audio.length, 3);
-  assert.equal(h.audio[2].src, '/blog/posts/archive-2.mp3');
+  assert.equal(h.audio.length, 1);
+  assert.equal(a.src, '/blog/posts/archive-2.mp3');
   assert.deepEqual(h.opened, ['/post/one/', '/post/two/']);
-  h.audio[2].onended();
+  a.onended();
   assert.equal(a.paused, false);
   h.controller.stop();
 });
@@ -246,13 +280,48 @@ test('pause, mute and next control the archive without overlapping narration', (
   assert.equal(clip.muted, true);
   h.click('pause');
   assert.equal(clip.paused, false);
-  assert.equal(h.audio[0].paused, true);
+  assert.equal(clip.src, '/blog/posts/archive-1.mp3');
   h.click('next');
-  assert.equal(clip.paused, true);
+  assert.equal(clip.src, h.config.recordedTour.audio);
   assert.equal(h.audio[0].paused, false);
   assert.equal(h.audio[0].muted, true);
   assert.deepEqual(h.opened, ['/post/one/', '/post/two/']);
   h.controller.stop();
+  assert.equal(h.timers.size, 0);
+});
+
+test('restores the narration timestamp only after metadata loads and respects pause', () => {
+  const h = withArchive(setup());
+  h.controller.start();
+  const a = advanceToArchive(h);
+  a.readyState = 0;
+  h.click('pause');
+  a.onended();
+  assert.equal(a.src, h.config.recordedTour.audio);
+  assert.equal(a.currentTime, 0);
+  a.ontimeupdate();
+  assert.deepEqual(h.opened, ['/post/one/']);
+  a.readyState = 1;
+  a.onloadedmetadata();
+  assert.equal(a.currentTime, 15);
+  assert.equal(a.paused, true);
+  assert.deepEqual(h.opened, ['/post/one/', '/post/two/']);
+  h.click('pause');
+  assert.equal(a.paused, false);
+  h.controller.stop();
+});
+
+test('stopping while narration metadata loads prevents stale seeking and playback', () => {
+  const h = withArchive(setup());
+  h.controller.start();
+  const a = advanceToArchive(h);
+  a.readyState = 0;
+  a.onended();
+  const loaded = a.onloadedmetadata;
+  h.controller.stop();
+  loaded();
+  assert.equal(a.currentTime, 0);
+  assert.equal(a.paused, true);
   assert.equal(h.timers.size, 0);
 });
 
@@ -287,16 +356,16 @@ test('an explicit archive cue pauses and resumes at its own source timestamp', (
   const a = h.audio[0];
   a.currentTime = 6; a.ontimeupdate();
   a.currentTime = 14.6; a.ontimeupdate();
-  const clip = h.audio[1];
+  const clip = h.audio[0];
   assert.equal(clip.src, '/archive-1975.mp3');
-  assert.equal(a.paused, true);
-  assert.equal(a.currentTime, 14.5);
+  assert.equal(a.paused, false);
+  assert.equal(a.currentTime, 0);
   assert.equal(h.opened.at(-1), '/post/two/');
   clip.onended();
   assert.equal(a.paused, false);
   assert.equal(a.currentTime, 14.5);
   a.currentTime = 16; a.ontimeupdate();
-  assert.equal(h.audio.length, 2);
+  assert.equal(h.audio.length, 1);
   h.controller.stop();
 });
 

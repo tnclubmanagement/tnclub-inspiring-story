@@ -133,8 +133,10 @@ mục dưới đây trước khi coi là "xong" (trừ khi người dùng nói r
   và 30/4/1975). Trong lúc tư liệu phát, audio chính dừng tại ranh giới
   cue và giữ pin; pause/mute/next/stop áp vào clip, clip lỗi thì tiếp tục
   audio chính. Các mốc `start` vẫn tính theo audio Cartesia, không cộng
-  thời lượng tư liệu. Test bằng
-  `node --test _tests/map_tour_recording_test.js`.
+  thời lượng tư liệu. Lời dẫn và tư liệu phải dùng lại cùng một phần tử
+  Audio, đổi `src` rồi phục hồi mốc lời dẫn sau `loadedmetadata`; không tạo
+  Audio mới tại cue vì trình duyệt mobile có thể chặn autoplay và bỏ qua
+  tư liệu. Test bằng `node --test _tests/map_tour_recording_test.js`.
 - Front matter bài viết được chuẩn hóa bởi `_tests/post.schema.json`
   (port từ `tnclub-yedas`, bỏ rule tag miền vì site này không có bài ẩm
   thực) — kiểm tra bằng `bundle exec ruby _tests/post_frontmatter_test.rb`
