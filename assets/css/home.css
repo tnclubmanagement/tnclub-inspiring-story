@@ -2596,3 +2596,19 @@ body:has(.magazine-story) .header-section.has-img .post-meta {
     font-size: 0.7rem;
   }
 }
+
+#home-latest .latest-story-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  #home-latest .latest-story-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  #home-latest .latest-story-grid {
+    grid-template-columns: 1fr;
+  }
+}
