@@ -686,8 +686,8 @@ body:has(.map-country-dialog[open]) { overflow: hidden; }
 }
 /* Link tắt Galleries / Videos trong quick view */
 .athlete-qv-shortcuts { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
-.athlete-qv-goto, .athlete-qv-google { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: var(--accent-secondary) !important; border: 1px solid color-mix(in srgb, var(--accent-secondary) 30%, transparent); text-decoration: none; transition: background-color 0.15s ease; }
-.athlete-qv-goto:hover, .athlete-qv-google:hover { background: color-mix(in srgb, var(--accent-secondary) 8%, transparent); }
+.athlete-qv-goto, .athlete-qv-google, .athlete-qv-share { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: var(--accent-secondary) !important; border: 1px solid color-mix(in srgb, var(--accent-secondary) 30%, transparent); text-decoration: none; transition: background-color 0.15s ease; background: none; font-family: inherit; cursor: pointer; }
+.athlete-qv-goto:hover, .athlete-qv-google:hover, .athlete-qv-share:hover { background: color-mix(in srgb, var(--accent-secondary) 8%, transparent); }
 /* Flash nhẹ vùng được nhảy tới */
 .athlete-detail-flash { outline: 3px solid color-mix(in srgb, var(--accent-secondary) 45%, transparent); outline-offset: 4px; border-radius: 8px; transition: outline-color 0.4s ease; }
 @media (max-width: 760px) {

@@ -73,7 +73,14 @@
       keepBuffer: 4, updateWhenZooming: false, updateWhenIdle: true
     }).addTo(map);
 
-    function close() { qv.hidden = true; }
+    function close() {
+      qv.hidden = true;
+      if (weather) weather.clear(); // dừng hiệu ứng + âm thanh thời tiết
+      currentPin = null;
+      if (location.hash.indexOf('#pin=') === 0) {
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      }
+    }
     var detail = document.getElementById('athlete-detail');
     var modal = document.getElementById('athlete-modal');
     // Đưa modal ra <body> để position:fixed thoát khỏi mọi stacking context /
@@ -83,6 +90,14 @@
     }
     var mediaContent = document.getElementById('athlete-media-content');
     var detailCache = {};
+    var currentPin = null;
+
+    // Slug định danh pin trong deep-link #pin=<slug> — lấy đoạn cuối
+    // của URL bài (permalink đã là slug sạch).
+    function slugOf(d) {
+      return String(d.url || '').split('/').filter(Boolean).pop() || '';
+    }
+    function pinHash(d) { return '#pin=' + encodeURIComponent(slugOf(d)); }
 
     function closeDetail() { detail.hidden = true; }
     function closeModal() {
@@ -179,6 +194,30 @@
           qv.querySelector('.athlete-qv-name').textContent);
       });
     });
+    // Nút chia sẻ pin: navigator.share trên mobile, fallback copy link
+    // dạng #pin=<slug> vào clipboard, đổi nhãn tạm thời làm phản hồi.
+    var shareBtn = qv.querySelector('.athlete-qv-share');
+    if (shareBtn) {
+      shareBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!currentPin) return;
+        var url = location.origin + location.pathname + pinHash(currentPin);
+        var title = qv.querySelector('.athlete-qv-name').textContent;
+        function done() {
+          shareBtn.innerHTML = licon('l-check') + ' ' + tx('link_copied');
+          setTimeout(function () { shareBtn.innerHTML = shareBtn.dataset.orig; }, 1600);
+        }
+        shareBtn.dataset.orig = shareBtn.innerHTML;
+        if (navigator.share) {
+          navigator.share({ title: title, url: url }).catch(function () {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(done, done);
+        } else {
+          done();
+        }
+      });
+    }
     map.on('click', close);
     map.on('zoomstart', close);
     qv.querySelector('.athlete-qv-close').addEventListener('click', close);
@@ -370,6 +409,8 @@
           if (isPlace) weather.show(d); else weather.clear();
         }
         qv.hidden = false;
+        currentPin = d;
+        try { history.replaceState(null, '', pinHash(d)); } catch (e) {}
     }
 
     var entries = window.__athletePins.map(function (d, i) {
@@ -712,6 +753,7 @@
       var voiceTts = document.getElementById('set-voice-tts');
       var musicCb = document.getElementById('set-music');
       var weatherCb = document.getElementById('set-weather');
+      var soundCb = document.getElementById('set-wxsound');
       var animCb = document.getElementById('set-anim');
       // Giá trị mặc định: ưu tiên mp3, nhạc TẮT, weather/anim BẬT.
       var voice = st.get('map-voice', 'clip');
@@ -738,6 +780,18 @@
         weatherCb.addEventListener('change', function () {
           st.set('map-weather', weatherCb.checked ? 'on' : 'off');
           applyFlags();
+          // Tắt thời tiết thì âm thanh môi trường cũng ngừng theo
+          if (weather) weather.setSound(weatherCb.checked && soundCb && soundCb.checked);
+        });
+      }
+      // Âm thanh thời tiết mặc định TẮT — người dùng tự bật vì tiếng
+      // động bất ngờ dễ gây khó chịu (giống quy ước nhạc nền).
+      if (soundCb && weather) {
+        soundCb.checked = st.get('map-wx-sound', 'off') === 'on';
+        weather.setSound(soundCb.checked && (!weatherCb || weatherCb.checked));
+        soundCb.addEventListener('change', function () {
+          st.set('map-wx-sound', soundCb.checked ? 'on' : 'off');
+          weather.setSound(soundCb.checked);
         });
       }
       if (animCb) {
@@ -788,6 +842,19 @@
         : seriesDrop && seriesDrop.querySelector(':scope > .home-tab');
       setMainFilter(f, initBtn); // căn khung nhìn theo filter đã lưu, giống bấm nút ◎
     } catch (e) {}
+
+    // Deep-link #pin=<slug> trong URL được chia sẻ: mở thẳng quickview
+    // pin đó sau khi map + filter đã sẵn sàng.
+    var deepPin = (location.hash.match(/^#pin=(.+)$/) || [])[1];
+    if (deepPin) {
+      var deepSlug = decodeURIComponent(deepPin);
+      var deepTarget = entries.filter(function (en) { return slugOf(en.d) === deepSlug; })[0];
+      if (deepTarget) {
+        var deepLl = deepTarget.marker.getLatLng();
+        map.setView(deepLl, Math.max(map.getZoom(), 5));
+        openQuickview(deepTarget.d);
+      }
+    }
   }
 
   // Data pin nằm trong /map-pins.json (plugin map_pins_index.rb xuất):

@@ -59,6 +59,7 @@
         </fieldset>
         <label class="map-settings-row"><input type="checkbox" id="set-music"> {{ s.map.pref_music }}</label>
         <label class="map-settings-row"><input type="checkbox" id="set-weather"> {{ s.map.pref_weather }}</label>
+        <label class="map-settings-row"><input type="checkbox" id="set-wxsound"> {{ s.map.pref_wxsound }}</label>
         <label class="map-settings-row"><input type="checkbox" id="set-anim"> {{ s.map.pref_anim }}</label>
         <label class="map-settings-row"><input type="checkbox" id="set-autocenter"> {{ s.map.pref_autocenter }}</label>
       </div>
@@ -120,6 +121,7 @@
           <a class="athlete-qv-goto" href="#" data-goto="gallery"><svg class="licon" aria-hidden="true"><use href="#l-images"/></svg> Galleries</a>
           <a class="athlete-qv-goto" href="#" data-goto="video"><svg class="licon" aria-hidden="true"><use href="#l-video"/></svg> Videos</a>
           <a class="athlete-qv-google" href="#" target="_blank" rel="noopener noreferrer"><svg class="licon" aria-hidden="true"><use href="#l-search"/></svg> Google</a>
+          <button class="athlete-qv-share" type="button"><svg class="licon" aria-hidden="true"><use href="#l-share-2"/></svg> {{ s.map.share_pin }}</button>
         </div>
       </div>
     </div>
@@ -174,6 +176,6 @@ window.__mapStrings = JSON.parse(document.getElementById('athlete-map-data').get
 </script>
 <script src="{{ '/assets/js/site-storage.js?v=tour-10' | relative_url }}"></script>
 <script src="{{ '/assets/js/map-geo.js?v=tour-10' | relative_url }}"></script>
-<script src="{{ '/assets/js/map-weather.js?v=tour-10' | relative_url }}"></script>
+<script src="{{ '/assets/js/map-weather.js?v=wx1' | relative_url }}"></script>
 <script src="{{ '/assets/js/map-tour.js?v=tour-16' | relative_url }}"></script>
-<script src="{{ '/assets/js/site-map.js?v=tour-10' | relative_url }}"></script>
+<script src="{{ '/assets/js/site-map.js?v=wx1' | relative_url }}"></script>

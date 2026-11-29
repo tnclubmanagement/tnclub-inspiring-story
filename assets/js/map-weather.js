@@ -69,6 +69,140 @@
     SiteStorage.setJSON(WX_LS, s);
   }
 
+  // Âm thanh môi trường tổng hợp bằng Web Audio (không cần file mp3):
+  // mưa/phùn = noise qua bandpass, gió/tuyết/mây/sương = noise lowpass
+  // điều chế chậm, giông = mưa + sấm trầm, ngày quang thêm tiếng chim.
+  var WX_VOL = 0.16;
+  // Âm thanh chạy một đoạn rồi tự fade-out, không loop vô hạn — cùng
+  // tinh thần hiệu ứng hình ảnh "chạy 1 lần" của site.
+  var WX_SOUND_MS = 6000;
+  var actx = null, master = null, liveNodes = [], birdTimer = null, fadeTimer = null;
+
+  function audioCtx() {
+    if (!actx) {
+      var AC = root.AudioContext || root.webkitAudioContext;
+      if (!AC) return null;
+      actx = new AC();
+      master = actx.createGain();
+      master.gain.value = 0;
+      master.connect(actx.destination);
+    }
+    return actx;
+  }
+
+  function noiseSrc() {
+    var buf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    var src = actx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    return src;
+  }
+
+  // Một lớp noise: source → bộ lọc → gain (có thể LFO biên độ) → master.
+  function noiseLayer(type, freq, q, gain, lfoRate, lfoDepth) {
+    var src = noiseSrc();
+    var filter = actx.createBiquadFilter();
+    filter.type = type;
+    filter.frequency.value = freq;
+    filter.Q.value = q;
+    var g = actx.createGain();
+    g.gain.value = gain;
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(master);
+    if (lfoRate) {
+      var lfo = actx.createOscillator();
+      var lg = actx.createGain();
+      lfo.frequency.value = lfoRate;
+      lg.gain.value = lfoDepth || 0;
+      lfo.connect(lg);
+      lg.connect(g.gain);
+      lfo.start();
+      liveNodes.push(lfo);
+    }
+    src.start();
+    liveNodes.push(src);
+  }
+
+  // Tiếng chim nhỏ: vài nốt glissando ngắn, hẹn ngẫu nhiên lại.
+  function chirp() {
+    if (!actx || !liveNodes.length) return;
+    var t = actx.currentTime;
+    var osc = actx.createOscillator();
+    var g = actx.createGain();
+    var f = 2400 + Math.random() * 1800;
+    osc.frequency.setValueAtTime(f, t);
+    osc.frequency.exponentialRampToValueAtTime(f * (1.2 + Math.random() * 0.6), t + 0.09);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(WX_VOL * 0.12, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+    osc.connect(g);
+    g.connect(master);
+    osc.start(t);
+    osc.stop(t + 0.16);
+    birdTimer = setTimeout(chirp, 1200 + Math.random() * 3500);
+  }
+
+  function ambientPlan(wx) {
+    var windy = wx.wind >= WX_WINDY;
+    var wind = windy ? 0.5 : 1;
+    switch (wx.kind) {
+      case 'rain':
+        return function () {
+          noiseLayer('bandpass', 1400, 0.6, 1.0);
+          noiseLayer('lowpass', 380, 0.4, 0.25);
+        };
+      case 'drizzle':
+        return function () { noiseLayer('bandpass', 1900, 0.7, 0.55); };
+      case 'storm':
+        return function () {
+          noiseLayer('bandpass', 1300, 0.6, 0.8);
+          noiseLayer('lowpass', 120, 0.8, 0.5, 0.07, 0.35);
+        };
+      case 'snow': case 'cloudy': case 'fog':
+        return function () { noiseLayer('lowpass', 480, 0.5, 0.45 * wind, 0.11, 0.2); };
+      case 'partly':
+        return function () {
+          noiseLayer('lowpass', 520, 0.5, 0.28 * wind, 0.13, 0.15);
+          if (wx.day !== false) chirp();
+        };
+      case 'clear':
+        return function () {
+          noiseLayer('lowpass', 560, 0.5, (wx.day === false ? 0.15 : 0.22) * wind, 0.15, 0.12);
+          if (wx.day !== false) chirp();
+        };
+      default: return null;
+    }
+  }
+
+  function ambientStop() {
+    clearTimeout(birdTimer);
+    clearTimeout(fadeTimer);
+    birdTimer = null;
+    if (!master) return;
+    var nodes = liveNodes;
+    liveNodes = [];
+    if (!nodes.length) return;
+    master.gain.cancelScheduledValues(actx.currentTime);
+    master.gain.setTargetAtTime(0, actx.currentTime, 0.15);
+    setTimeout(function () {
+      nodes.forEach(function (n) { try { n.stop(); } catch (e) {} });
+    }, 500);
+  }
+
+  function ambientStart(wx) {
+    var build = ambientPlan(wx);
+    if (!build || !audioCtx()) return;
+    ambientStop();
+    if (actx.resume) actx.resume();
+    build();
+    master.gain.cancelScheduledValues(actx.currentTime);
+    master.gain.setTargetAtTime(WX_VOL, actx.currentTime, 0.4);
+    fadeTimer = setTimeout(ambientStop, WX_SOUND_MS);
+  }
+
   var inflight = {};
   function fetchWeather(d, key) {
     if (!inflight[key]) {
@@ -98,6 +232,8 @@
     var tx = opts.tx || function (k, d) { return d; };
     var seq = 0;
     var placeName = '';
+    var soundOn = !!opts.sound;
+    var lastWx = null;
 
     // Hiệu ứng chạy 1 lần mỗi lần mở, không loop.
     function play(wx) {
@@ -136,7 +272,9 @@
       }
       badge.append(parts.join(' · '));
       badge.hidden = false;
+      lastWx = wx;
       play(wx);
+      if (soundOn) ambientStart(wx);
     }
 
     // Ẩn nhãn, dừng hiệu ứng và bỏ kết quả của lần tải đang chờ.
@@ -146,6 +284,8 @@
       badge.hidden = true;
       badge.textContent = '';
       if (fx) fx.classList.remove('is-on');
+      lastWx = null;
+      ambientStop();
     }
 
     function show(d) {
@@ -162,7 +302,15 @@
       else fetchWeather(d, key).then(apply);
     }
 
-    return { show: show, clear: clear };
+    // Bật/tắt âm thanh từ panel cài đặt — áp ngay: tắt là ngắt luôn,
+    // bật lại thì phát tiếp nếu quick view đang hiện thời tiết.
+    function setSound(on) {
+      soundOn = !!on;
+      if (soundOn) { if (lastWx) ambientStart(lastWx); }
+      else ambientStop();
+    }
+
+    return { show: show, clear: clear, setSound: setSound };
   }
 
   var api = { create: create, kindFromCode: kindFromCode, fxPlan: fxPlan, badgeIcon: badgeIcon, WINDY: WX_WINDY };
