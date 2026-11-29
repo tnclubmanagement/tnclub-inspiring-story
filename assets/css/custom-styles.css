@@ -157,6 +157,10 @@ body {
   overflow: hidden;
   pointer-events: none;
 }
+#bg-blobs.settled .bg-blob {
+  opacity: 1;
+  transform: translate(0, 0) scale(1);
+}
 .bg-blob {
   position: absolute;
   top: var(--blob-top);
@@ -169,10 +173,6 @@ body {
   opacity: 0;
   transform: translate(var(--blob-dx), var(--blob-dy)) scale(0.7);
   transition: transform 1.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.4s ease-out;
-}
-#bg-blobs.settled .bg-blob {
-  opacity: 1;
-  transform: translate(0, 0) scale(1);
 }
 /* Hero: zoom nhẹ lúc vào trang và chuyển ảnh chậm, không giật */
 .header-section.has-img .big-img {
@@ -713,8 +713,7 @@ body {
   --theme-border: rgba(255, 255, 255, 0.15);
   --theme-link: #9acbff;
 }
-body,
-:root[data-theme="dark"] body {
+body {
   background-color: var(--theme-bg);
   color: var(--theme-text);
 }
