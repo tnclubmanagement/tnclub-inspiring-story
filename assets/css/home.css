@@ -864,15 +864,15 @@ dialog.home-tag-options:not([open]) {
   font-size: 0.82rem;
   text-align: left;
 }
+.home-tag-clear:hover,
+.home-tag-option:hover {
+  background: rgba(90, 169, 255, 0.12);
+}
 .home-tag-clear {
   border: 0;
   background: transparent;
   cursor: pointer;
   font-weight: 700;
-}
-.home-tag-clear:hover,
-.home-tag-option:hover {
-  background: rgba(90, 169, 255, 0.12);
 }
 .home-tag-option {
   gap: 0.5rem;
@@ -883,10 +883,6 @@ dialog.home-tag-options:not([open]) {
 }
 .home-tag-option input {
   accent-color: var(--accent-pink);
-}
-.home-tag-filter-trigger:focus {
-  border-color: var(--accent-secondary);
-  box-shadow: 0 0 0 3px rgba(90, 169, 255, 0.14);
 }
 .home-view-switcher {
   display: inline-flex;
@@ -913,13 +909,12 @@ dialog.home-tag-options:not([open]) {
   font-weight: 700;
   white-space: nowrap;
 }
-.home-view-btn:hover {
+.home-view-btn:hover,
+.home-view-btn.is-active {
   background: var(--ink);
   color: #fff;
 }
 .home-view-btn.is-active {
-  background: var(--ink);
-  color: #fff;
   box-shadow: 0 0.25rem 0.7rem rgba(29, 29, 43, 0.18);
 }
 .home-group-series-toggle {
@@ -934,6 +929,16 @@ dialog.home-tag-options:not([open]) {
   cursor: pointer;
   font-size: 0.82rem;
   white-space: nowrap;
+}
+.home-group-series-toggle label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  cursor: pointer;
+}
+.home-group-series-toggle input {
+  accent-color: var(--accent-pink);
 }
 .home-series-filter {
   display: block;
@@ -963,16 +968,6 @@ dialog.home-tag-options:not([open]) {
   margin: 0;
   line-height: 2.65rem;
   white-space: nowrap;
-}
-.home-group-series-toggle label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin: 0;
-  cursor: pointer;
-}
-.home-group-series-toggle input {
-  accent-color: var(--accent-pink);
 }
 .post-series-heading {
   grid-column: 1 / -1;
