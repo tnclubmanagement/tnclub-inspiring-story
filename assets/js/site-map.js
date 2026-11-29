@@ -51,6 +51,11 @@
     function tx(k) { return S[k] || k; }
     // Icon Lucide qua sprite <symbol> trong _includes/lucide-map.html
     function licon(id) { return '<svg class="licon" aria-hidden="true"><use href="#' + id + '"/></svg>'; }
+    // Bỏ tiền tố "[xx · series] : " khỏi tiêu đề bài khi hiển thị pin —
+    // bản trùng nằm trong map-tour.js (2 module độc lập, tự giữ 1 bản).
+    function cleanTourTitle(t) {
+      return String(t || '').replace(/^\s*\[[^\]]*\]\s*:?\s*/, '');
+    }
 
     var map = L.map(el, {
       minZoom: 2, maxZoom: 10, zoomSnap: 0.5,

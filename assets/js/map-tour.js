@@ -130,41 +130,65 @@
       });
     }
 
-    // Ghi âm thật (front matter tour_audio, vd bản đọc Tuyên ngôn Độc lập):
-    // phát <audio> thay giọng TTS — pin có clip thì BẮT BUỘC phát hết clip
-    // mới sang bài kế, không cho giọng bot chen vào hay nhảy sớm. Cắt mọi
-    // TTS còn sót trước khi phát; chờ file load (canplay) rồi retry play
-    // liên tục; chỉ khi file thật sự lỗi mới rơi về đọc TTS của fallbackText.
-    // Pause/mute/skip/stop tác động như TTS; khi mute chờ theo độ dài câu.
+    // Ghi âm thật (front matter tour_audio / tour_voice): phát <audio>
+    // thay giọng TTS — pin có clip thì BẮT BUỘC phát hết clip mới sang bài
+    // kế. Thuần event-driven (ended/error/canplay + endSpeech trigger),
+    // không poll setInterval: resolve sớm CHỈ khi 'ended' thật hoặc người
+    // dùng bấm skip/stop (đi qua tour.endSpeech). Pause/mute xử lý trực
+    // tiếp trên element trong handler nút, không qua vòng poll.
     var tourAudio = null;
     function playClip(url, fallbackText) {
       return new Promise(function (resolve) {
         var est = Math.min(Math.max(fallbackText.length * 85, 2600), 14000);
         if (tour.muted) { tourSleep(est).then(resolve); return; }
-        if (synth) synth.cancel();
+        // Dứt khoát: kết thúc speak() đang treo (interval của nó cứ gọi
+        // resume() mỗi ~10s) rồi PAUSE hẳn TTS suốt thời gian clip phát —
+        // nếu chỉ cancel() thì giọng bot "hồi sinh" chen vào giữa clip.
+        if (tour.endSpeech) { try { tour.endSpeech(); } catch (e) {} }
+        if (synth) { try { synth.cancel(); synth.pause(); } catch (e) {} }
         if (!tourAudio) tourAudio = new Audio();
         var a = tourAudio;
         a.src = url;
         a.muted = tour.muted;
-        var done = false, failed = false, retries = 0;
-        function fin() { if (!done) { done = true; clearInterval(t); tour.endSpeech = null; a.pause(); resolve(); } }
-        tour.endSpeech = fin;
-        a.onended = fin;
-        a.onerror = function () { failed = true; };
-        var t = setInterval(function () {
-          if (tour.stopNow || tour.skip) { fin(); return; }
-          if (a.ended) { fin(); return; }
-          if (failed) { clearInterval(t); tour.endSpeech = null; speak(fallbackText).then(fin); return; }
-          if (tour.paused) { if (!a.paused) a.pause(); return; }
-          if (a.paused) {
-            retries++;
-            // File tải chậm/lỗi mạng: thử tới ~10s vẫn chưa phát được thì
-            // mới coi là hỏng — tránh bot đọc chen vào ghi âm thật.
-            if (retries > 33) { failed = true; return; }
-            try { a.play().catch(function () {}); } catch (e) {}
-          }
-        }, 300);
-        try { a.play().catch(function () {}); } catch (e) {}
+        var done = false;
+        function cleanup() {
+          done = true;
+          tour.endSpeech = null;
+          a.onended = a.onerror = a.oncanplay = a.onloadeddata = null;
+          a.pause();
+          if (synth) { try { synth.resume(); } catch (e) {} }
+        }
+        // Clip hỏng/never-load: trả TTS về trạng thái thường rồi để bot
+        // đọc tour_note thay — nhưng chỉ sau khi hết deadline tải file.
+        function fail() {
+          if (done) return;
+          a.onended = a.onerror = a.oncanplay = a.onloadeddata = null;
+          tour.endSpeech = null;
+          a.pause();
+          if (synth) { try { synth.resume(); } catch (e) {} }
+          speak(fallbackText).then(function () { if (!done) { done = true; resolve(); } });
+        }
+        // Skip/stop từ nút tour bar gọi endSpeech → cắt clip, resolve ngay.
+        tour.endSpeech = function () {
+          if (!done) { cleanup(); resolve(); }
+        };
+        a.onended = function () { if (!done) { cleanup(); resolve(); } };
+        a.onerror = fail;
+        // Autoplay bị chặn hoặc file tải chậm: retry play() ở mỗi mốc
+        // sẵn sàng (event trigger), không dùng vòng lặp.
+        function tryPlay() {
+          if (done || tour.paused || !a.paused) return;
+          try { a.play().catch(function () {}); } catch (e) {}
+        }
+        a.oncanplay = tryPlay;
+        a.onloadeddata = tryPlay;
+        // Deadline duy nhất (trigger 1 lần, không phải poll): quá 15s mà
+        // clip vẫn chưa phát được (file lỗi/autoplay chặn vĩnh viễn) →
+        // coi như hỏng, rơi về TTS.
+        tourSleep(15000).then(function () {
+          if (!done && a.readyState < 2 && a.currentTime === 0 && !tour.paused) fail();
+        });
+        tryPlay();
       });
     }
 
@@ -307,6 +331,8 @@
       speak(intro).then(function () {
         if (tour.stopNow) return;
         next();
+      }).catch(function (err) {
+        if (window.console && console.error) console.error('[map-tour]', err);
       });
 
       var i = 0;
@@ -324,12 +350,22 @@
           if (tour.stopNow) return;
           if (tour.skip) { i++; next(); return; }
           openQuickview(en.d);
-          var say = en.d.tourAudio ? playClip(en.d.tourAudio, narrationOf(en.d)) : speak(narrationOf(en.d));
+          // Nguồn lời đọc, theo thứ tự ưu tiên:
+          //   tour_voice (mp3 tổng hợp sẵn, giọng tự nhiên nhất)
+          //   tour_audio (ghi âm tư liệu lịch sử)
+          //   TTS        (bot đọc narrationOf: mốc thời gian + tour_note)
+          var clip = en.d.tourVoice || en.d.tourAudio;
+          var say = clip ? playClip(clip, narrationOf(en.d)) : speak(narrationOf(en.d));
           return say.then(function () { return tourSleep(1000); });
         }).then(function () {
           if (tour.stopNow) return;
           i++;
           next();
+        }).catch(function (err) {
+          // Lỗi ở một điểm dừng không được làm chết cả tour — log ra
+          // console để chẩn đoán rồi đi tiếp.
+          if (window.console && console.error) console.error('[map-tour]', err);
+          if (!tour.stopNow) { i++; next(); }
         });
       }
       next();
@@ -355,6 +391,11 @@
         tour.paused = !tour.paused;
         if ('mediaSession' in navigator) navigator.mediaSession.playbackState = tour.paused ? 'paused' : 'playing';
         if (synth) tour.paused ? synth.pause() : synth.resume();
+        // Không còn poll trong playClip — pause/resume clip trực tiếp.
+        if (tourAudio) {
+          if (tour.paused) tourAudio.pause();
+          else try { tourAudio.play().catch(function () {}); } catch (e) {}
+        }
         if (tourMusic) {
           if (tour.paused) tourMusic.pause();
           else try { tourMusic.play().catch(function () {}); } catch (e) {}
@@ -411,6 +452,13 @@
         e.preventDefault();
         stopTour();
       }
+    });
+    // Chrome giữ speechSynthesis sống qua reload (utterance là của trình
+    // duyệt, không phải trang) — phải cancel khi trang bị gỡ nếu không
+    // giọng đọc cũ vẫn vang tiếp trên trang mới.
+    window.addEventListener('pagehide', function () {
+      if (synth) { try { synth.cancel(); } catch (e) {} }
+      if (tourAudio) { try { tourAudio.pause(); } catch (e) {} }
     });
     // Phím multimedia trên bàn phím/tai nghe (⏯ ⏭) đi qua Media Session,
     // không phát keydown — bắt ở đây để play/pause/skip được như Space.

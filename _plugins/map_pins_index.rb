@@ -26,6 +26,7 @@ module Inspiring
       'history-date' => 'historyDate', 'date' => 'date',
       'event_year' => 'eventYear', 'tour_note' => 'tourNote',
       'tour_marker' => 'tourMarker', 'tour_audio' => 'tourAudio',
+      'tour_voice' => 'tourVoice',
       'cover-img' => 'cover', 'banner-img' => 'banner',
       'place_name' => 'placeName', 'place_region' => 'placeRegion',
       'place_country' => 'placeCountry', 'place_population' => 'population',

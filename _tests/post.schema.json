@@ -81,6 +81,11 @@
       "pattern": "^(/|https?://)",
       "description": "File ghi âm thật (mp3) phát trong auto-play chuyên đề thay giọng TTS — dùng cho mốc có tư liệu âm thanh."
     },
+    "tour_voice": {
+      "type": "string",
+      "pattern": "^(/|https?://)",
+      "description": "File mp3 đọc sẵn trọn vẹn lời thuyết minh (mốc + tour_note) cho auto-play chuyên đề — ưu tiên cao nhất, trước cả tour_audio lẫn TTS."
+    },
     "geo": {
       "type": "array",
       "items": { "type": "number" },

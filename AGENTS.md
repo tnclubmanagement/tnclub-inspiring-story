@@ -100,10 +100,11 @@ mục dưới đây trước khi coi là "xong" (trừ khi người dùng nói r
   pause/mute/stop, thanh caption `.map-tour-bar`). Tour mở đầu bằng lời
   giới thiệu chuyên đề (`tour_intro`), mỗi điểm đọc mốc thời gian trước
   nội dung. Lời đọc lấy từ front matter `tour_note` (văn riêng, ưu tiên
-  viết để nghe); không có thì ghép title + subtitle. Bài có `tour_audio`
-  (đường dẫn mp3) thì phát bản ghi âm thật thay giọng TTS — dùng cho mốc
-  có tư liệu âm thanh (vd Tuyên ngôn Độc lập); file lỗi/mute rơi về
-  TTS/`tour_note` như cũ. Trong `tour_note`, danh nhân lịch sử/quân sự
+  viết để nghe); không có thì ghép title + subtitle. Nguồn lời đọc theo
+  thứ tự ưu tiên: `tour_voice` (mp3 đọc sẵn trọn vẹn lời thuyết minh —
+  mốc + tour_note, giọng tự nhiên) → `tour_audio` (bản ghi âm tư liệu
+  thật, vd Tuyên ngôn Độc lập) → TTS đọc `tour_note`. File lỗi/mute rơi
+  về TTS/`tour_note` như cũ. Trong `tour_note`, danh nhân lịch sử/quân sự
   kèm kính ngữ đúng thời điểm sự kiện (vd "đồng chí Võ Nguyên Giáp" cho
   1944 — chưa phong Đại tướng). Mốc đọc: `tour_marker`
   (chuỗi tuỳ chọn cho bài không có 1 năm) → "Ngày D tháng M năm YYYY"
