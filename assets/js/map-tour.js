@@ -419,13 +419,13 @@
           if (item.entry) {
             revealStopMarker(item.entry);
             renderTourStop(item.entry.d, item.index, seq.length);
-            openQuickview(item.entry.d);
             if (autoCenter()) {
               var ll = item.entry.marker.getLatLng();
               var zoom = Math.max(map.getZoom(), 6);
               if (animOff()) map.setView(ll, zoom, { animate: false });
               else map.flyTo(ll, zoom, { duration: 1.5 });
             }
+            openQuickview(item.entry.d);
           } else {
             hideStopMarker();
             tourYearEl.textContent = cfg.recordedTour.timeline.series;

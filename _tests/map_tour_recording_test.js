@@ -145,6 +145,31 @@ test('plays one continuous recording, syncs pins, and ends with the audio', asyn
   assert.equal(h.timers.size, 0);
 });
 
+for (const reducedMotion of [false, true]) {
+  test(`recorded tour keeps quick view visible after map zoom (reduced motion: ${reducedMotion})`, () => {
+    let visible = false;
+    let moves = 0;
+    const zoomStart = () => { visible = false; moves++; };
+    const h = setup({
+      reducedMotion,
+      map: {
+        removeLayer() {}, fitBounds: zoomStart, flyToBounds: zoomStart,
+        setView: zoomStart, flyTo: zoomStart, getZoom: () => 3
+      },
+      openQuickview: () => { visible = true; }
+    });
+    h.controller.start();
+    for (const time of [6, 16]) {
+      const before = moves;
+      h.audio[0].currentTime = time;
+      h.audio[0].ontimeupdate();
+      assert.ok(moves > before);
+      assert.equal(visible, true);
+    }
+    h.controller.stop();
+  });
+}
+
 test('next seeks within the recording; pause and mute do not end it', () => {
   const h = setup();
   h.controller.start();
