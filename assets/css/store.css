@@ -1,4 +1,3 @@
-
 /* ---------- Trang Cửa hàng ---------- */
 /* Trang store chỉ dùng 2 font: --font-title cho heading + system sans cho
    toàn bộ chữ còn lại (kể cả subtitle hero và nút). */
@@ -6,7 +5,6 @@ body:has(.store-products) .page-subheading {
   font-family: var(--font-system);
   font-style: normal;
 }
-
 .store-kicker,
 .store-intro p,
 .store-badge,
@@ -17,13 +15,11 @@ body:has(.store-products) .page-subheading {
 .store-note p {
   font-family: var(--font-system);
 }
-
 .store-intro {
   max-width: 640px;
   margin: 0 auto 2rem;
   text-align: center;
 }
-
 .store-kicker {
   margin: 0 0 0.5rem;
   color: var(--accent-pink);
@@ -31,39 +27,33 @@ body:has(.store-products) .page-subheading {
   font-weight: 700;
   letter-spacing: 0.12em;
 }
-
 .store-intro h2 {
   margin: 0 0 0.8rem;
 }
-
 .store-intro p:last-child {
   color: var(--theme-muted, var(--muted));
   line-height: 1.7;
 }
-
 .store-products {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.2rem;
-  max-width: 860px;
+  width: 100%;
+  max-width: none;
   margin: 0 auto 1.5rem;
 }
-
 .store-product-wide {
   grid-column: 1 / -1;
   flex-direction: row;
   align-items: stretch;
 }
-
 .store-product-wide .store-cover {
   flex: 0 0 180px;
   height: auto;
 }
-
 .store-product-wide .store-product-body {
   justify-content: center;
 }
-
 .store-product {
   display: flex;
   flex-direction: column;
@@ -74,12 +64,10 @@ body:has(.store-products) .page-subheading {
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
-
 .store-product:hover {
   transform: translateY(-3px);
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.1);
 }
-
 .store-cover {
   display: flex;
   align-items: center;
@@ -88,26 +76,21 @@ body:has(.store-products) .page-subheading {
   color: rgba(255, 255, 255, 0.95);
   font-size: 2.6rem;
 }
-
 .store-cover-ebook {
   background: linear-gradient(135deg, #ff9a5a 0%, #e0509b 55%, #7a4fd0 100%);
 }
-
 .store-cover-audio {
   background: linear-gradient(135deg, #34b3a0 0%, #2d8fdd 55%, #4f5bd5 100%);
 }
-
 .store-cover-bundle {
   background: linear-gradient(135deg, #f7b733 0%, #fc4a6e 55%, #8a4fd0 100%);
 }
-
 .store-product-body {
   display: flex;
   flex-direction: column;
   flex: 1;
   padding: 1.4rem 1.5rem 1.6rem;
 }
-
 .store-badge {
   align-self: flex-start;
   padding: 0.22rem 0.75rem;
@@ -118,22 +101,18 @@ body:has(.store-products) .page-subheading {
   color: #fff;
   background: var(--accent-secondary);
 }
-
 .store-badge-soon {
   color: #8a5a00;
   background: #ffe3b3;
 }
-
 .store-product h3 {
   margin: 0.8rem 0 0.4rem;
   font-size: 1.2rem;
 }
-
 .store-product p {
   color: var(--theme-muted, var(--muted));
   line-height: 1.65;
 }
-
 .store-features {
   margin: 0 0 0.4rem;
   padding-left: 1.1rem;
@@ -142,14 +121,12 @@ body:has(.store-products) .page-subheading {
   font-size: 0.92rem;
   flex: 1;
 }
-
 .store-price {
   margin: 0.4rem 0 1rem;
   font-size: 1.3rem;
   font-weight: 700;
   color: var(--theme-text, var(--ink)) !important;
 }
-
 .store-cta {
   display: inline-block;
   align-self: stretch;
@@ -161,24 +138,20 @@ body:has(.store-products) .page-subheading {
   text-decoration: none;
   background: var(--accent-secondary);
 }
-
 .store-cta:hover {
   color: #fff;
   opacity: 0.85;
 }
-
 .store-cta-notify {
   color: var(--accent-secondary);
   background: transparent;
   border: 1.5px solid var(--accent-secondary);
 }
-
 .store-cta-notify:hover {
   color: #fff;
   background: var(--accent-secondary);
   opacity: 1;
 }
-
 .store-note {
   max-width: 560px;
   margin: 2.5rem auto 0;
@@ -188,7 +161,6 @@ body:has(.store-products) .page-subheading {
   background: var(--theme-surface-soft, var(--glass-bg));
   text-align: center;
 }
-
 .store-note-icon {
   display: inline-flex;
   align-items: center;
@@ -201,31 +173,27 @@ body:has(.store-products) .page-subheading {
   background: #ffe3b3;
   font-size: 1.1rem;
 }
-
 .store-note h3 {
   margin: 0 0 0.5rem;
   font-size: 1.1rem;
 }
-
 .store-note p {
   margin: 0;
   color: var(--theme-muted, var(--muted));
   line-height: 1.65;
   font-size: 0.92rem;
 }
-
 @media (max-width: 600px) {
   .store-products {
     grid-template-columns: 1fr;
   }
-
   .store-product-wide {
     flex-direction: column;
   }
-
   .store-product-wide .store-cover {
     flex-basis: auto;
     height: 130px;
   }
-}/* Store page styles.
+}
+/* Store page styles.
    Add store-specific rules here. */

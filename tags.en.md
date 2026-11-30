@@ -2,6 +2,8 @@
 layout: page
 title: Archive by topic
 subtitle: All posts, grouped by tag
+css:
+  - "/assets/css/tags.css"
 cover-img: "/assets/img/tags-cover.jpg"
 permalink: /tags/
 lang: en

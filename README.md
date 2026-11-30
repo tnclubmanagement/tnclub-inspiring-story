@@ -159,6 +159,10 @@ matter (đầu file) của bài đó.
   nhiều kiểu hiển thị, gom nhóm và thu gọn từng series.
 - Theme Beautiful Jekyll có sẵn: tag, chia sẻ lên mạng xã hội và ảnh cover lớn
   cho từng bài — không cần cấu hình thêm.
+- CSS tuỳ biến của site được viết bằng Less tại `assets/less/` và biên dịch
+  tương ứng ra `assets/css/`. Chạy `npm run less` sau khi sửa CSS; `./serve.sh`
+  và GitHub Actions tự chạy bước này. Các file CSS của theme/vendor vẫn giữ
+  nguyên trong `assets/css/`.
 
 ## Ủng hộ qua MoMo
 

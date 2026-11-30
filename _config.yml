@@ -166,6 +166,7 @@ defaults:
 
 exclude:
   - node_modules
+  - assets/less
   - package.json
   - package-lock.json
   - scripts

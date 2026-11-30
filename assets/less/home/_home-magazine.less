@@ -1,0 +1,219 @@
+/* Breadcrumb + note chưa dịch nằm ngoài .post-body — căn cùng trục
+   nội dung 900px, không để lệch theo container 1200px. */
+body:has(.magazine-story) .post-breadcrumb,
+body:has(.magazine-story) .untranslated-note {
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.magazine-story .post-body {
+  max-width: 900px;
+  margin: 0 auto;
+  color: #2b2a27;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.08rem;
+  line-height: 1.9;
+}
+
+.magazine-story .post-body > p {
+  text-align: justify;
+  text-justify: inter-word;
+}
+
+.magazine-story .post-body > p:first-of-type {
+  color: #4d4a45;
+  font-size: 1.3rem;
+  font-weight: 500;
+  line-height: 1.65;
+}
+
+.magazine-story .post-body > p:first-of-type::first-letter {
+  float: left;
+  margin: 0.1rem 0.55rem 0 0;
+  color: var(--accent-pink);
+  font-size: 4.5rem;
+  font-weight: 700;
+  line-height: 0.8;
+}
+
+.magazine-story .post-body h2 {
+  position: relative;
+  margin: 3.5rem 0 1.1rem;
+  padding-top: 1.1rem;
+  color: var(--ink);
+  font-size: clamp(1.7rem, 4vw, 2.45rem);
+  line-height: 1.1;
+}
+
+.magazine-story .post-body h2::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2.5rem;
+  height: 3px;
+  background: var(--accent-pink);
+}
+
+.magazine-story .story-figure {
+  margin: 2.6rem 0;
+}
+
+.magazine-story .story-figure img {
+  max-height: 520px;
+  object-fit: contain;
+}
+
+.magazine-story .story-figure-wide img {
+  max-height: 600px;
+}
+
+.magazine-story .story-figure figcaption {
+  padding: 0 0.25rem;
+}
+
+@media (max-width: 700px) {
+  .magazine-story .post-body {
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+
+  .magazine-story .post-body > p {
+    text-align: left;
+  }
+
+  .magazine-story .post-body > p:first-of-type {
+    font-size: 1.15rem;
+  }
+
+  .magazine-story .story-figure {
+    margin: 2rem 0;
+  }
+
+  .story-gallery {
+    margin: 2rem 0;
+  }
+
+  .story-gallery-track,
+  .story-slide > img,
+  .story-gallery-note {
+    min-height: 360px;
+    height: 360px;
+  }
+
+  .story-gallery-note {
+    height: auto;
+    padding: 2.25rem 1.5rem 3.5rem;
+  }
+
+  .story-gallery-film {
+    height: auto;
+    min-height: 360px;
+    padding: 2.25rem 1.5rem 3.5rem;
+  }
+}
+
+/* Magazine article pages use the cover as a quiet editorial opener. */
+body:has(.magazine-story) {
+  background: var(--theme-bg);
+}
+
+body:has(.magazine-story) #bg-blobs {
+  display: none;
+}
+
+body:has(.magazine-story) .header-section.has-img .big-img {
+  display: grid;
+  place-items: center;
+  min-height: 540px;
+  margin-top: 3.1875rem;
+  background-position: center;
+  background-size: cover;
+}
+
+body:has(.magazine-story) .header-section.has-img .big-img > .container-md {
+  width: 100%;
+}
+
+body:has(.magazine-story) .header-section.has-img .big-img::after {
+  background:
+    linear-gradient(90deg, rgba(18, 26, 28, 0.66), rgba(18, 26, 28, 0.16) 72%),
+    linear-gradient(180deg, rgba(18, 26, 28, 0.08), rgba(18, 26, 28, 0.68));
+}
+
+body:has(.magazine-story) .header-section.has-img .post-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0;
+  text-align: center;
+}
+
+body:has(.magazine-story) .header-section.has-img .post-heading h1 {
+  max-width: 880px;
+  font-size: clamp(2.4rem, 6vw, 5.3rem);
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-shadow: 0 3px 24px rgba(0, 0, 0, 0.28);
+}
+
+body:has(.magazine-story) .header-section.has-img .post-subheading {
+  max-width: 560px;
+  margin-top: 1.25rem;
+  color: rgba(255, 255, 255, 0.88) !important;
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+}
+
+body:has(.magazine-story) .header-section.has-img .post-meta {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+@media (min-width: 1200px) {
+  body:has(.magazine-story) .header-section.has-img .big-img {
+    margin-top: 5.6875rem;
+  }
+}
+
+@media (max-width: 680px) {
+  .home-controls {
+    gap: 0.7rem;
+    padding: 0.7rem;
+  }
+
+  .home-search-caption {
+    font-size: 0.76rem;
+  }
+
+  .home-view-switcher {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .home-view-btn {
+    flex: 1 1 0;
+    padding-inline: 0.35rem;
+    font-size: 0.7rem;
+  }
+}
+
+#home-latest .latest-story-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  #home-latest .latest-story-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  #home-latest .latest-story-grid {
+    grid-template-columns: 1fr;
+  }
+
+}

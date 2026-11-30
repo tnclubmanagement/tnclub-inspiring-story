@@ -1,0 +1,43 @@
+// Shared Less tokens and mixins. CSS custom properties remain the runtime
+// theme API; these values are compile-time helpers for repeated module styles.
+@color-ink: #1d1d2b;
+@color-muted: #6b6b7a;
+@color-line: #e7e1d8;
+@color-card: #fff;
+@radius-pill: 999px;
+@radius-card: 1rem;
+@shadow-card: 0 10px 25px rgba(48, 42, 35, 0.06);
+@control-radius: 0.75rem;
+@glass-radius: 1rem;
+@glass-shadow: 0 20px 44px rgba(31, 38, 70, 0.16);
+
+.focus-ring() {
+  outline: 2px solid @color-ink;
+  outline-offset: 2px;
+}
+
+.glass-surface-base(@radius: @glass-radius) {
+  border: 1px solid var(--glass-border);
+  border-radius: @radius;
+}
+
+.lift-transition(@duration: 0.2s) {
+  transition: transform @duration ease, box-shadow @duration ease;
+}
+
+.control-field(@height: 2.65rem; @background: rgba(255, 255, 255, 0.82)) {
+  height: @height;
+  border: 1px solid rgba(29, 29, 43, 0.12);
+  border-radius: @control-radius;
+  background: @background;
+  color: var(--ink);
+  font: inherit;
+  outline: none;
+}
+
+.card-surface() {
+  border: 1px solid @color-line;
+  border-radius: @radius-card;
+  background: @color-card;
+  box-shadow: @shadow-card;
+}

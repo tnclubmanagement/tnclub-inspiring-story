@@ -47,5 +47,5 @@ css: /assets/css/contact.css
 </aside>
 <nav class="contact-explore" aria-label="Explore more">
   <a href="{{ '/posts/' | relative_url }}">Explore the stories &rarr;</a>
-  <a href="{{ '/sitemap/' | relative_url }}">Site map &rarr;</a>
+  <a href="{{ '/explorer/' | relative_url }}">Explore the site &rarr;</a>
 </nav>
