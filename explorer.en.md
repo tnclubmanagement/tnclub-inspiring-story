@@ -2,9 +2,9 @@
 layout: page
 title: Site map
 subtitle: Every path leads to a story
-permalink: /sitemap/
+permalink: /explorer/
 lang: en
-css: /assets/css/sitemap.css
+css: /assets/css/explore.css
 ---
 
 {% include site-map-tree.html %}

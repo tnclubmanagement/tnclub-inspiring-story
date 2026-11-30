@@ -2,8 +2,8 @@
 layout: page
 title: Sơ đồ website
 subtitle: Mỗi lối đi, một câu chuyện
-permalink: /sitemap/
-css: /assets/css/sitemap.css
+permalink: /explorer/
+css: /assets/css/explore.css
 ---
 
 {% include site-map-tree.html %}

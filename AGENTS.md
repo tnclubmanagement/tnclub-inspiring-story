@@ -99,7 +99,7 @@ mục dưới đây trước khi coi là "xong" (trừ khi người dùng nói r
   `_data/strings.yml` mục `map`; localStorage keys đổi thành
   `inspiring-map-*`/`inspiring-geo-cc`. CSS phụ thuộc `.home-tab`/
   `.tag-section-title` và biến `--bg-light/--surface/--hairline/--z-map-*`
-  nằm trong `site-map.css` + `custom-styles.css` `:root`. Không port
+  nằm trong `map.css` + `custom-styles.css` `:root`. Không port
   `travel-spinner` (đặc thù của yedas).
 - Auto-play chuyên đề (nút ▶ trên bản đồ, chỉ hiện khi đang lọc một
   series): tour bay qua từng pin theo mốc thời gian tăng dần, mở quick

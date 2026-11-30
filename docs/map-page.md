@@ -13,7 +13,7 @@ quy ước dữ liệu và checklist khi chỉnh sửa.
 | `assets/js/map-pins.js` | Tải + giải mã `map-pins.bin` thành mảng pin |
 | `assets/js/site-map.js` | Logic chính: khởi tạo Leaflet, cluster, filter, search, quickview, modal, nút Max/Fullscreen/Center |
 | `assets/js/map-weather.js` | Lớp thời tiết trên quickview (cache localStorage `inspiring-map-weather-v3`) |
-| `assets/css/site-map.css` | Toàn bộ style của trang map |
+| `assets/css/map.css` | Toàn bộ style của trang map |
 | `assets/css/map-weather.css` | Style widget thời tiết |
 | `_data/strings.yml` → `map:` | Mọi chuỗi UI của map, song ngữ vi/en |
 
@@ -71,13 +71,13 @@ bundle exec ruby _tests/post_frontmatter_test.rb   # trong môi trường Ruby c
 
 - **Button/input không kế thừa font** — trang này không có rule `*{}`
   ép font như yedas; mọi control mới trong map phải nằm trong nhóm
-  `font-family: inherit` ở đầu `site-map.css`.
+  `font-family: inherit` ở đầu `map.css`.
 - **Dropdown cuối filter bar** — menu phải canh `right: 0` (đã có rule
   `filter-drop:last-child`) nếu không tràn viewport.
 - **Cache-bust CSS** — `custom-styles.css` load kèm `?v=` trong
   `_config.yml`. Sửa biến `:root` (vd `--hairline`, `--z-*`) mà không
   bump `?v=` → browser dùng CSS cũ → mất border/z-index (nút map biến
-  mất vì z-index rỗng). Mọi z-index trong `site-map.css` luôn kèm
+  mất vì z-index rỗng). Mọi z-index trong `map.css` luôn kèm
   fallback: `var(--z-map-controls, 800)`.
 - **Sửa `_config.yml` hoặc thêm plugin** → tắt và chạy lại `./serve.sh`
   (Jekyll chỉ đọc config + plugin lúc khởi động).

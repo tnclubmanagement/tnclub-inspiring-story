@@ -46,5 +46,5 @@ css: /assets/css/contact.css
 </aside>
 <nav class="contact-explore" aria-label="Khám phá thêm">
   <a href="{{ '/posts/' | relative_url }}">Khám phá các câu chuyện &rarr;</a>
-  <a href="{{ '/sitemap/' | relative_url }}">Sơ đồ website &rarr;</a>
+  <a href="{{ '/explorer/' | relative_url }}">Khám phá website &rarr;</a>
 </nav>
