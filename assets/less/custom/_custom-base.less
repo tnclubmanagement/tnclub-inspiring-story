@@ -46,6 +46,21 @@ body {
   font-family: var(--font-body);
 }
 
+/* Every page uses the same readable content width. Page-specific modules
+   should style their content, not redefine the outer container. */
+.container-md {
+  width: 100%;
+  max-width: 1200px;
+  box-sizing: border-box;
+
+  > .row > [class*="col-"] {
+    flex: 0 0 100%;
+    max-width: 100%;
+    margin-right: 0;
+    margin-left: 0;
+  }
+}
+
 /* Button/input/select/textarea không tự kế thừa font của body — kế thừa
    để mọi control (filter map, form...) dùng đúng --font-body. */
 button, input, select, textarea {
@@ -217,4 +232,3 @@ body {
     mix-blend-mode: screen;
   }
 }
-

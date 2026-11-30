@@ -2,14 +2,6 @@
 body:has(.tag-archive) {
   background: #f6f4ef;
 }
-body:has(.tag-archive) .container-md {
-  max-width: 1200px;
-}
-body:has(.tag-archive) .container-md > .row > [class*="col-"] {
-  flex: 0 0 100%;
-  max-width: 100%;
-  margin-left: 0;
-}
 .tag-archive {
   max-width: 1000px;
   margin: 0 auto 3rem;

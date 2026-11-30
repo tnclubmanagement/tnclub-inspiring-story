@@ -43,23 +43,9 @@ body:has(.home-landing) {
 
   .header-section { display: none; }
 
-  .container-md {
-    width: 100%;
-    max-width: 1200px;
-
-    > .row {
-      margin-right: 0;
-      margin-left: 0;
-
-      > [class*="col-"] {
-        flex: 0 0 100%;
-        max-width: 100%;
-        margin-right: 0;
-        margin-left: 0;
-        padding-right: 0;
-        padding-left: 0;
-      }
-    }
+  .container-md > .row {
+    margin-right: 0;
+    margin-left: 0;
   }
 }
 
@@ -344,10 +330,6 @@ body:has(.home-landing) {
   gap: 2rem;
   max-width: 1120px;
   margin: 0 auto 5rem;
-}
-
-body:has(.home-info-stack) .container-md {
-  max-width: 1200px;
 }
 
 body:has(.home-info-stack) .container-md > .row > [class*="col-"] {

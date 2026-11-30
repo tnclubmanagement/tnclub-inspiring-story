@@ -1,20 +1,10 @@
-@import (reference) "_tokens.less";
+@import (reference) "shared/_tokens.less";
 
 /* Tag archive page styles. */
 @archive-bg: #f6f4ef;
 
 body:has(.tag-archive) {
   background: @archive-bg;
-}
-
-body:has(.tag-archive) .container-md {
-  max-width: 1200px;
-}
-
-body:has(.tag-archive) .container-md > .row > [class*="col-"] {
-  flex: 0 0 100%;
-  max-width: 100%;
-  margin-left: 0;
 }
 
 .tag-archive {

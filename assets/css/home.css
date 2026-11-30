@@ -39,21 +39,9 @@ body:has(.home-landing) {
 body:has(.home-landing) .header-section {
   display: none;
 }
-body:has(.home-landing) .container-md {
-  width: 100%;
-  max-width: 1200px;
-}
 body:has(.home-landing) .container-md > .row {
   margin-right: 0;
   margin-left: 0;
-}
-body:has(.home-landing) .container-md > .row > [class*="col-"] {
-  flex: 0 0 100%;
-  max-width: 100%;
-  margin-right: 0;
-  margin-left: 0;
-  padding-right: 0;
-  padding-left: 0;
 }
 .home-landing {
   display: block;
@@ -308,9 +296,6 @@ body:has(.home-landing) .container-md > .row > [class*="col-"] {
   gap: 2rem;
   max-width: 1120px;
   margin: 0 auto 5rem;
-}
-body:has(.home-info-stack) .container-md {
-  max-width: 1200px;
 }
 body:has(.home-info-stack) .container-md > .row > [class*="col-"] {
   flex: 0 0 100%;
@@ -1316,22 +1301,6 @@ dialog.home-tag-options:not([open]) {
 body:has(.home-controls) {
   background: var(--theme-bg);
 }
-/* ---------- Chiều rộng nội dung thống nhất toàn site ----------
-   Theme mặc định container-md hẹp + cột col-xl-8 offset — ép mọi trang
-   rộng bằng trang chủ (1200px, cột full). Trang muốn full-bleed vẫn
-   dùng full-width: true (container-fluid) như cũ. */
-.container-md {
-  max-width: 1200px;
-}
-.container-md > .row > [class*="col-"] {
-  flex: 0 0 100%;
-  max-width: 100%;
-  margin-right: 0;
-  margin-left: 0;
-}
-body:has(.home-controls) .container-md {
-  max-width: 1200px;
-}
 body:has(.home-controls) #bg-blobs {
   display: none;
 }
@@ -1788,9 +1757,6 @@ body:has(.home-controls) .post-preview:hover {
 }
 .story-gallery-film > p:not(.gallery-kicker) {
   color: rgba(255, 255, 255, 0.76);
-}
-body:has(.magazine-story) .container-md {
-  max-width: 1200px;
 }
 /* Breadcrumb + note chưa dịch nằm ngoài .post-body — căn cùng trục
    nội dung 900px, không để lệch theo container 1200px. */

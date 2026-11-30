@@ -3,25 +3,6 @@ body:has(.home-controls) {
   background: var(--theme-bg);
 }
 
-/* ---------- Chiều rộng nội dung thống nhất toàn site ----------
-   Theme mặc định container-md hẹp + cột col-xl-8 offset — ép mọi trang
-   rộng bằng trang chủ (1200px, cột full). Trang muốn full-bleed vẫn
-   dùng full-width: true (container-fluid) như cũ. */
-.container-md {
-  max-width: 1200px;
-}
-
-.container-md > .row > [class*="col-"] {
-  flex: 0 0 100%;
-  max-width: 100%;
-  margin-right: 0;
-  margin-left: 0;
-}
-
-body:has(.home-controls) .container-md {
-  max-width: 1200px;
-}
-
 body:has(.home-controls) #bg-blobs {
   display: none;
 }
@@ -553,8 +534,4 @@ body:has(.home-controls) .post-preview:hover {
 
 .story-gallery-film > p:not(.gallery-kicker) {
   color: rgba(255, 255, 255, 0.76);
-}
-
-body:has(.magazine-story) .container-md {
-  max-width: 1200px;
 }
