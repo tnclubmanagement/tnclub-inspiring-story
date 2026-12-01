@@ -24,6 +24,8 @@ vi:
     untranslated_note: "Bài này chỉ có tiếng Việt."
   post:
     standalone: "Bài viết độc lập"
+    published_on: "Đăng ngày"
+    updated_on: "Cập nhật ngày"
     read_more: "Đọc tiếp"
     no_new: "Chưa có bài viết mới. Mời bạn quay lại sau."
     nav_aria: "Điều hướng trong chuyên đề"
@@ -229,6 +231,8 @@ en:
     untranslated_note: "This story is only available in Vietnamese."
   post:
     standalone: "Standalone post"
+    published_on: "Published on"
+    updated_on: "Updated on"
     read_more: "Read more"
     no_new: "No new posts yet. Please check back later."
     nav_aria: "Series navigation"

@@ -68,14 +68,17 @@ cạnh gian khổ; nó trở nên có căn nguyên.
 
 ## Video liên quan
 
-<div class="gallery-video">
-  <iframe
-    src="https://www.youtube-nocookie.com/embed/r1PFMI0pjEo"
-    title="Video về Tây Tiến"
-    loading="lazy"
-    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-    allowfullscreen></iframe>
-</div>
+<figure>
+  <div class="gallery-video">
+    <iframe
+      src="https://www.youtube-nocookie.com/embed/r1PFMI0pjEo"
+      title="Video về Tây Tiến"
+      loading="lazy"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen></iframe>
+  </div>
+  <figcaption class="gallery-video-caption">Video liên quan đến Tây Tiến. <a href="https://www.youtube-nocookie.com/embed/r1PFMI0pjEo" target="_blank" rel="noopener noreferrer">Xem video trên YouTube</a>.</figcaption>
+</figure>
 
 ## Từ một đơn vị đến một miền ký ức
 
